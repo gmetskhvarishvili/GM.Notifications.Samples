@@ -8,6 +8,27 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+
+    # A real PostgreSQL so the end-to-end (WAF) tests actually run instead of no-opping. It is published
+    # on localhost with the default port, matching the connection strings in
+    # GM.Notifications.Sample.API/appsettings.json (ApplicationDatabase, and SubjectKeys: the subject-key
+    # database shared with the Identity sample, which GM.Messaging creates at startup), so no test
+    # configuration override is needed.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: GMNotificationsSample
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: "123456"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d GMNotificationsSample"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v7
 

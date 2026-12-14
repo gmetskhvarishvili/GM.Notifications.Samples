@@ -1,5 +1,5 @@
 using GM.Messaging.Persistence.Inbox;
-using GM.Notifications.Sample.Domain.Events.Users;
+using GM.Notifications.Sample.Application.Events.Users;
 
 namespace GM.Notifications.Sample.Consumer.Worker.Handlers;
 

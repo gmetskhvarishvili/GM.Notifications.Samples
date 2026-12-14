@@ -12,6 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\GM.Notifications.Sample.Application\GM.Notifications.Sample.Application.csproj" />
         <ProjectReference Include="..\GM.Notifications.Sample.Domain\GM.Notifications.Sample.Domain.csproj" />
         <ProjectReference Include="..\GM.Notifications.Sample.Infrastructure\GM.Notifications.Sample.Infrastructure.csproj" />
         <ProjectReference Include="..\GM.Notifications.Sample.Persistence\GM.Notifications.Sample.Persistence.csproj" />

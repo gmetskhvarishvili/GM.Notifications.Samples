@@ -11,10 +11,13 @@
           for test code only: the mandated Method_Scenario_ExpectedResult test-naming style uses
           underscores, which is a convention for readable output, not a defect.
         -->
-        <NoWarn>$(NoWarn);CA1707</NoWarn>
+        <!-- CA1001: disposal of the WAF is handled via IAsyncLifetime.DisposeAsync, which CA1001 doesn't see. -->
+        <NoWarn>$(NoWarn);CA1707;CA1001</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="GM.Testing" Version="2.0.0" />
+        <PackageReference Include="GM.Testing.AspNetCore" Version="2.0.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
         <PackageReference Include="xunit" Version="2.9.3" />
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0">
@@ -24,6 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\GM.Notifications.Sample.API\GM.Notifications.Sample.API.csproj" />
         <ProjectReference Include="..\..\GM.Notifications.Sample.Domain\GM.Notifications.Sample.Domain.csproj" />
     </ItemGroup>
 
