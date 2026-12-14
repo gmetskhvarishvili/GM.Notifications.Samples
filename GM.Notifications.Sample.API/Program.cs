@@ -1,9 +1,9 @@
 using GM.API.Startup;
+using GM.Messaging.AspNetCore;
 using GM.Notifications;
 using GM.Notifications.Sample.Infrastructure;
 using GM.Notifications.Sample.Persistence;
 using GM.Notifications.Sample.Persistence.Context;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
 var builder = ProgramExtension.CreateGMBuilder(args);
@@ -18,8 +18,6 @@ builder.Services.AddGMNotifications(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddHealthChecks();
-
 var app = builder.Build();
 
 app.UseRouting();
@@ -27,12 +25,14 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Also maps /health/live, /health/ready and /health/startup (GM.API); readiness runs the database check
+// AddInfrastructure registers.
 app.UseGMServices();
 
-// Liveness must not depend on downstream dependencies, so it runs no checks; readiness runs
-// every registered health check. See engineering baseline §11.
-app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-app.MapHealthChecks("/health/ready");
+// GM.Messaging's admin endpoints under /admin/messaging (this host's inbox: backlog, dead letters, requeue, purge;
+// plus subject keys, from AddPersistence's AddGMInbox(configuration)). The sample leaves authorization to the
+// service, so they're open; a real service passes its own policy: admin.AuthorizationPolicy = "your-policy".
+app.MapGMMessagingAdmin(admin => admin.AllowAnonymous = true);
 
 using (var scope = app.Services.CreateScope())
 {

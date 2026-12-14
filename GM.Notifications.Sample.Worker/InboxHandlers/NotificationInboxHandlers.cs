@@ -3,8 +3,8 @@ using GM.Messaging.Persistence.Inbox;
 using GM.Notifications.Sample.Application.Emails.Commands.SendEmail;
 using GM.Notifications.Sample.Application.Smses.Commands.SendSms;
 using GM.Notifications.Sample.Application.WhatsAppMessages.Commands.SendWhatsApp;
-using GM.Notifications.Sample.Domain.Events.Otp;
-using GM.Notifications.Sample.Domain.Events.Users;
+using GM.Notifications.Sample.Application.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Users;
 
 namespace GM.Notifications.Sample.Worker.InboxHandlers;
 

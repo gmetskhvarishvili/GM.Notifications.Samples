@@ -3,9 +3,9 @@ using GM.Notifications.Options;
 using GM.Notifications.Sample.Application;
 using GM.Notifications.Sample.Persistence;
 using GM.Notifications.Sample.Persistence.Context;
-using GM.Notifications.Sample.Domain.BoundedContext.MessageBoundedContext.InboxMessageAggregate;
-using GM.Notifications.Sample.Domain.Events.Otp;
-using GM.Notifications.Sample.Domain.Events.Users;
+using GM.Notifications.Sample.Domain.BoundedContext.MessagingBoundedContext.InboxMessageAggregate;
+using GM.Notifications.Sample.Application.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Worker.InboxHandlers;
 using Microsoft.EntityFrameworkCore;
 

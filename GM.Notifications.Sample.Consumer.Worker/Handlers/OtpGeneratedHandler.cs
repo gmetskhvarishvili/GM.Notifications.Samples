@@ -1,5 +1,5 @@
 using GM.Messaging.Persistence.Inbox;
-using GM.Notifications.Sample.Domain.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Otp;
 
 namespace GM.Notifications.Sample.Consumer.Worker.Handlers;
 

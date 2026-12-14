@@ -1,6 +1,8 @@
+using GM.HealthChecks.EntityFramework;
 using GM.Messaging;
 using GM.Notifications;
 using GM.Notifications.Options;
+using GM.Notifications.Sample.Persistence.Context;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +19,10 @@ public static class DependencyInjection
 
         // Add all GM Notifications services
         services.AddGMNotifications(configuration);
+
+        // Readiness (/health/ready) checks that ApplicationDbContext can reach its database.
+        services.AddHealthChecks()
+            .AddGMDatabaseCheck<ApplicationDbContext>();
 
         return services;
     }

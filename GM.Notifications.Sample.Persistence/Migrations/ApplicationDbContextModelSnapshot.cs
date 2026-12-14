@@ -118,7 +118,7 @@ namespace GM.Notifications.Sample.Persistence.Migrations
                     b.ToTable("DomainEvents", "domainEvents");
                 });
 
-            modelBuilder.Entity("GM.Notifications.Sample.Domain.BoundedContext.MessageBoundedContext.InboxMessageAggregate.InboxMessage", b =>
+            modelBuilder.Entity("GM.Notifications.Sample.Domain.BoundedContext.MessagingBoundedContext.InboxMessageAggregate.InboxMessage", b =>
                 {
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid")

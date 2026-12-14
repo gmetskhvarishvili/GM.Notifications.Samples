@@ -1,7 +1,7 @@
 using GM.Messaging.Domain.Events;
 using Wolverine.Attributes;
 
-namespace GM.Notifications.Sample.Domain.Events.Otp;
+namespace GM.Notifications.Sample.Application.Events.Otp;
 
 /// <summary>
 /// GM.Notifications' copy of GM.OTP's OtpGenerated contract: a rendered one-time-code message to

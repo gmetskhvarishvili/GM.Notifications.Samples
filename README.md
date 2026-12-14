@@ -40,20 +40,32 @@ RabbitMQ inbox) and **[GM.Exceptions](https://www.nuget.org/packages/GM.Exceptio
   `InboxOrderingKey` migration adds GM.Messaging 6.0's `ordering_key` column and its index). Personal data in
   the incoming events (emails, phone numbers, usernames, OTP destinations and codes) is
   `[SensitiveData]`: ciphertext in the inbox and on RabbitMQ, decrypted for the handlers with the key
-  ring in `Messaging:SensitiveData`, shared with the Identity and OTP samples. The consumer's handlers
+  ring in `Messaging:SensitiveData`, shared with the Identity and OTP samples. Every host that calls
+  `AddGMInbox(configuration)` also has `ConnectionStrings:SubjectKeys`, pointing at the **same**
+  subject-key database as the Identity sample (`GMIdentitySampleSubjectKeys`): values of an event about
+  a person are encrypted with that person's own key, so every service that reads them must reach the
+  same `subject_keys` table, and forgetting the person makes their data unreadable everywhere. GM.Messaging
+  creates the database and table at startup. The event contracts live in
+  `GM.Notifications.Sample.Application/Events` (see [docs/events.md](docs/events.md)). The consumer's handlers
   only ingest: they store events with `IngestAsync` and touch nothing else in the database, so they
   need no unit of work; the background worker runs GM.Messaging's inbox worker (`AddGMInboxWorker`)
   with one `IInboxHandler<TEvent>` per event (`Worker/InboxHandlers`), which sends the matching
   email, SMS or WhatsApp command. Failures retry with backoff and are dead-lettered after the last
   attempt (`Messaging:Inbox` settings).
+- **Operations endpoints** on the API: GM.Messaging's admin endpoints (`app.MapGMMessagingAdmin(...)`,
+  GM.Messaging.AspNetCore) under `/admin/messaging` — the inbox backlog, dead-lettered rows, requeue
+  and purge, plus subject-key re-wrap and erasure. They're mapped with `AllowAnonymous`: the sample
+  leaves authorization to the service, which passes its own policy (`admin.AuthorizationPolicy`).
+  `/health/ready` checks the database (`AddGMDatabaseCheck<ApplicationDbContext>()` in
+  `AddInfrastructure`, GM.HealthChecks.EntityFramework); `/health/live` runs no checks.
 - **CQRS** with GM.Mediator; **DDD** aggregates per channel (deriving from
   `GM.Notifications.Domain`'s `NotificationBase`); localized errors via GM.Exceptions.
 
 ## Architecture
 
 ```
-GM.Notifications.Sample.Domain/          # channel aggregates + inbox, integration events
-GM.Notifications.Sample.Application/      # CQRS commands + queries (GM.Mediator handlers)
+GM.Notifications.Sample.Domain/          # channel aggregates + inbox (MessagingBoundedContext)
+GM.Notifications.Sample.Application/      # CQRS commands + queries (GM.Mediator handlers), integration events
 GM.Notifications.Sample.Common/           # shared resources & localized exceptions
 GM.Notifications.Sample.Infrastructure/   # channel sender wiring, messaging integration
 GM.Notifications.Sample.Persistence/      # ApplicationDbContext, EF configs, migrations, seeding
@@ -65,7 +77,8 @@ GM.Notifications.Sample.PushWorker/       # delivers pending Push notifications
 GM.Notifications.Sample.SlackWorker/      # delivers pending Slack notifications
 GM.Notifications.Sample.Consumer.Worker/  # RabbitMQ consumer: events -> notifications
 GM.Notifications.Sample.Worker/           # GM.Messaging inbox worker: ingested events -> notifications
-tests/GM.Notifications.Sample.Tests/      # xUnit tests for the notification aggregates
+tests/GM.Notifications.Sample.Tests/      # xUnit tests: notification aggregates, API end-to-end (admin, health)
+docs/events.md                            # the integration events Notifications consumes
 ```
 
 Dependencies flow inward: Domain has no infrastructure dependencies; Application depends on Domain;
@@ -82,8 +95,9 @@ Persistence and Infrastructure implement outward concerns; the API and workers a
 
 ## Running
 
-1. Check the connection string in each project's `appsettings.json`
-   (`ConnectionStrings:ApplicationDatabase`). The API applies migrations and seeds on startup.
+1. Check the connection strings in each project's `appsettings.json`
+   (`ConnectionStrings:ApplicationDatabase`, and `ConnectionStrings:SubjectKeys`, shared with the
+   Identity sample). The API applies migrations and seeds on startup.
 2. Run the API:
    ```bash
    dotnet run --project GM.Notifications.Sample.API
@@ -101,6 +115,10 @@ Persistence and Infrastructure implement outward concerns; the API and workers a
 ```bash
 dotnet test
 ```
+
+The end-to-end tests host the API in-process (GM.Testing's `GmWebApplicationFactory`) and need
+PostgreSQL on `localhost:5432` (the connection strings in the API's `appsettings.json`); without it they
+no-op. CI runs them against a PostgreSQL service container.
 
 ## License
 

@@ -1,5 +1,5 @@
 using GM.Messaging.Persistence.Configuration;
-using GM.Notifications.Sample.Domain.BoundedContext.MessageBoundedContext.InboxMessageAggregate;
+using GM.Notifications.Sample.Domain.BoundedContext.MessagingBoundedContext.InboxMessageAggregate;
 
 namespace GM.Notifications.Sample.Persistence.Configuration;
 
