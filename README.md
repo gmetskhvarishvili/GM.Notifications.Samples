@@ -36,7 +36,8 @@ RabbitMQ inbox) and **[GM.Exceptions](https://www.nuget.org/packages/GM.Exceptio
   shared `messaging` schema; the `UpgradeGMMessagingTo2` and `UpgradeGMMessagingTo3` migrations add the
   GM.Messaging 2.0 and 3.0 columns (4.0 needs no database change, but declares its queues' exchanges
   with the alternate exchange `gm.unrouted`: on a broker that already has them, delete those exchanges
-  once and the consumer recreates them; 4.x to 5.0 needs no database change either). Personal data in
+  once and the consumer recreates them; 4.x to 5.0 needs no database change either; the
+  `InboxOrderingKey` migration adds GM.Messaging 6.0's `ordering_key` column and its index). Personal data in
   the incoming events (emails, phone numbers, usernames, OTP destinations and codes) is
   `[SensitiveData]`: ciphertext in the inbox and on RabbitMQ, decrypted for the handlers with the key
   ring in `Messaging:SensitiveData`, shared with the Identity and OTP samples. The consumer's handlers
