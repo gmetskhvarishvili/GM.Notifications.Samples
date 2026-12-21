@@ -1,6 +1,9 @@
 using GM.API.Startup;
 using GM.Messaging.AspNetCore;
 using GM.Notifications;
+using GM.Notifications.Sample.API.Authorization;
+using GM.Notifications.Sample.Application;
+using Microsoft.AspNetCore.Authentication;
 using GM.Notifications.Sample.Infrastructure;
 using GM.Notifications.Sample.Persistence;
 using GM.Notifications.Sample.Persistence.Context;
@@ -17,6 +20,21 @@ builder.Services.AddGMNotifications(builder.Configuration);
 
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddNotificationDispatch(builder.Configuration);
+
+// The user-facing endpoints (preferences, devices) take the user from the access token, which the Identity provider
+// validates by introspection. Configure IdentityApi:BaseUrl, ClientId and ClientSecret; keep the secret out of
+// appsettings (user secrets, or the IdentityApi__ClientSecret environment variable).
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<IIdentityProviderClient, IdentityProviderClient>(client =>
+{
+    if (Uri.TryCreate(builder.Configuration["IdentityApi:BaseUrl"], UriKind.Absolute, out var baseUrl))
+        client.BaseAddress = baseUrl;
+});
+builder.Services.AddAuthentication(IntrospectionAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, IntrospectionAuthenticationHandler>(
+        IntrospectionAuthenticationHandler.SchemeName, configureOptions: null);
 
 var app = builder.Build();
 

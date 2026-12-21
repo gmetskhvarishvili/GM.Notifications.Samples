@@ -4,6 +4,66 @@
         <name>GM.Notifications.Sample.API</name>
     </assembly>
     <members>
+        <member name="M:GM.Notifications.Sample.API.Authorization.AuthenticatedUser.GetUserId(System.Security.Claims.ClaimsPrincipal)">
+            <summary>
+            The user id from the validated token's subject, or null when there is none. Deliberately not
+            <c>ICurrentActor.UserId</c>: that prefers the <c>X-GM-User-Id</c> gateway header, which any caller can send.
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Authorization.IIdentityProviderClient">
+            <summary>
+            Validates access tokens with the Identity provider (RFC 7662 introspection over HTTP), the same way
+            GM.Identity.Sample.Service.API does. Identity is the source of truth; this service keeps no session state.
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Authorization.IntrospectionResult">
+            <summary>The provider's RFC 7662 introspection response (the fields this service uses).</summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Authorization.IntrospectionResult.#ctor(System.Boolean,System.String,System.String,System.String,System.Nullable{System.Int64})">
+            <summary>The provider's RFC 7662 introspection response (the fields this service uses).</summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Authorization.IntrospectionAuthenticationHandler">
+            <summary>
+            Validates the Bearer access token through the Identity provider's introspection endpoint. On an active token the
+            principal carries the provider-reported <see cref="F:System.Security.Claims.ClaimTypes.NameIdentifier"/> (the user id), <c>client_id</c>
+            and <c>scope</c>. No Bearer header gives no result; an inactive or unknown token fails.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Authorization.IntrospectionAuthenticationHandler.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions},Microsoft.Extensions.Logging.ILoggerFactory,System.Text.Encodings.Web.UrlEncoder,GM.Notifications.Sample.API.Authorization.IIdentityProviderClient)">
+            <summary>
+            Validates the Bearer access token through the Identity provider's introspection endpoint. On an active token the
+            principal carries the provider-reported <see cref="F:System.Security.Claims.ClaimTypes.NameIdentifier"/> (the user id), <c>client_id</c>
+            and <c>scope</c>. No Bearer header gives no result; an inactive or unknown token fails.
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Devices.DevicesController">
+            <summary>
+            The signed-in user's app installs, which receive their push notifications. The app calls PUT on every start and
+            whenever its push token or OS permission changes, and DELETE on logout.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Devices.DevicesController.UpsertDevice(GM.Notifications.Sample.API.Devices.UpsertDeviceRequest,System.Threading.CancellationToken)">
+            <summary>
+            Register or refresh this install (by deviceId). A push token another install held moves to this one
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Devices.DevicesController.DeleteDevice(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Stop pushes to this install (logout). Succeeds whether or not it was registered
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Devices.UpsertDeviceRequest">
+            <summary>
+            An app install: its stable client-generated id, platform (ios or android), Expo push token (null when there is
+            none yet), OS notification permission (granted, denied or undetermined) and app version.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Devices.UpsertDeviceRequest.#ctor(System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            An app install: its stable client-generated id, platform (ios or android), Expo push token (null when there is
+            none yet), OS notification permission (granted, denied or undetermined) and app version.
+            </summary>
+        </member>
         <member name="T:GM.Notifications.Sample.API.Emails.EmailNotificationsController">
             <summary>
             Email Notifications Controller
@@ -33,6 +93,58 @@
             <summary>
             Cancel a pending email notification
             </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Notify.NotifyController">
+            <summary>
+            Development only: runs a notification through the dispatcher as a business event would, to try categories,
+            preferences and templates. Answers 404 outside the Development environment.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Notify.NotifyController.#ctor(Microsoft.AspNetCore.Hosting.IWebHostEnvironment)">
+            <summary>
+            Development only: runs a notification through the dispatcher as a business event would, to try categories,
+            preferences and templates. Answers 404 outside the Development environment.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Notify.NotifyController.Notify(GM.Notifications.Sample.API.Notify.NotifyRequest,System.Threading.CancellationToken)">
+            <summary>
+            Notify a user: which channels were queued, and which skipped and why
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Notify.NotifyRequest">
+            <summary>A notification for a user: category, template, the template's data, and for mandatory messages optionally the channel and destination.</summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Notify.NotifyRequest.#ctor(System.Guid,System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.String,System.String,System.String)">
+            <summary>A notification for a user: category, template, the template's data, and for mandatory messages optionally the channel and destination.</summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Preferences.NotificationPreferencesController">
+            <summary>
+            The signed-in user's notification preferences. The user is always the one the access token belongs to.
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Preferences.NotificationPreferencesController.GetPreferences(System.Threading.CancellationToken)">
+            <summary>
+            The full category × channel matrix (stored values, else the category default) and, per channel, whether the
+            user can receive it right now and why not
+            </summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Preferences.NotificationPreferencesController.UpdatePreferences(GM.Notifications.Sample.API.Preferences.UpdatePreferencesRequest,System.Threading.CancellationToken)">
+            <summary>
+            Change some preferences; cells not listed keep their value. Turning WhatsApp on records the WhatsApp opt-in.
+            Returns the updated matrix
+            </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Preferences.UpdatePreferencesRequest">
+            <summary>The preferences to change.</summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Preferences.UpdatePreferencesRequest.#ctor(System.Collections.Generic.IReadOnlyList{GM.Notifications.Sample.API.Preferences.PreferenceChangeRequest})">
+            <summary>The preferences to change.</summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.Preferences.PreferenceChangeRequest">
+            <summary>One cell of the matrix: a category, a channel (push, email, sms, whatsapp) and whether it is on.</summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.Preferences.PreferenceChangeRequest.#ctor(System.String,System.String,System.Boolean)">
+            <summary>One cell of the matrix: a category, a channel (push, email, sms, whatsapp) and whether it is on.</summary>
         </member>
         <member name="T:GM.Notifications.Sample.API.Pushes.PushNotificationsController">
             <summary>
@@ -123,6 +235,12 @@
             <summary>
             Cancel a pending SMS notification
             </summary>
+        </member>
+        <member name="T:GM.Notifications.Sample.API.WhatsAppMessages.SendWhatsAppRequest">
+            <summary>A WhatsApp message: a pre-approved template, its language and its ordered body parameters.</summary>
+        </member>
+        <member name="M:GM.Notifications.Sample.API.WhatsAppMessages.SendWhatsAppRequest.#ctor(System.String,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Nullable{System.DateTime},System.String)">
+            <summary>A WhatsApp message: a pre-approved template, its language and its ordered body parameters.</summary>
         </member>
         <member name="T:GM.Notifications.Sample.API.WhatsAppMessages.WhatsAppNotificationsController">
             <summary>

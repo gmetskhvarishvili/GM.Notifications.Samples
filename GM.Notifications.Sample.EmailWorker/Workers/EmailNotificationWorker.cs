@@ -59,9 +59,17 @@ public sealed class EmailNotificationWorker(
                     notification.IsHtml,
                     notification.CorrelationId);
 
-                await sender.SendAsync(message, ct);
-                notification.MarkSent(DateTime.UtcNow);
-                logger.LogInformation("Email notification {Id} sent.", notification.Id);
+                var result = await sender.SendAsync(message, ct);
+                if (result.Succeeded)
+                {
+                    notification.MarkSent(DateTime.UtcNow, result.ProviderMessageId);
+                    logger.LogInformation("Email notification {Id} sent.", notification.Id);
+                }
+                else
+                {
+                    logger.LogWarning("Email notification {Id} failed: {Error}", notification.Id, result.Error);
+                    notification.MarkFailed(result.Error ?? "Send failed.", DateTime.UtcNow);
+                }
             }
             catch (Exception ex)
             {

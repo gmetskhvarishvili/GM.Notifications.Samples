@@ -5,6 +5,10 @@ using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.P
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.SlackMessageAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.SmsNotificationAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.WhatsAppNotificationAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.NotificationPreferenceAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.SkippedNotificationAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.UserContactAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.UserDeviceAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.SeedWork;
 using GM.Notifications.Sample.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +23,11 @@ public sealed class UnitOfWork(
     IWhatsAppNotificationRepository whatsAppNotificationRepository,
     IPushNotificationRepository pushNotificationRepository,
     ISlackNotificationRepository slackNotificationRepository,
-    IInboxMessageRepository inboxMessageRepository)
+    IInboxMessageRepository inboxMessageRepository,
+    INotificationPreferenceRepository notificationPreferenceRepository,
+    IUserContactRepository userContactRepository,
+    IUserDeviceRepository userDeviceRepository,
+    ISkippedNotificationRepository skippedNotificationRepository)
     : IUnitOfWork
 {
     private IDbContextTransaction? _transaction;
@@ -30,6 +38,10 @@ public sealed class UnitOfWork(
     public IPushNotificationRepository PushNotificationRepository { get; } = pushNotificationRepository;
     public ISlackNotificationRepository SlackNotificationRepository { get; } = slackNotificationRepository;
     public IInboxMessageRepository InboxMessageRepository { get; } = inboxMessageRepository;
+    public INotificationPreferenceRepository NotificationPreferenceRepository { get; } = notificationPreferenceRepository;
+    public IUserContactRepository UserContactRepository { get; } = userContactRepository;
+    public IUserDeviceRepository UserDeviceRepository { get; } = userDeviceRepository;
+    public ISkippedNotificationRepository SkippedNotificationRepository { get; } = skippedNotificationRepository;
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

@@ -53,12 +53,22 @@ public sealed class WhatsAppNotificationWorker(
                 var message = new WhatsAppMessageDto(
                     notification.Id,
                     notification.PhoneNumber,
-                    notification.Body,
+                    notification.TemplateName,
+                    notification.LanguageCode,
+                    notification.Parameters,
                     notification.CorrelationId);
 
-                await sender.SendAsync(message, ct);
-                notification.MarkSent(DateTime.UtcNow);
-                logger.LogInformation("WhatsApp notification {Id} sent.", notification.Id);
+                var result = await sender.SendAsync(message, ct);
+                if (result.Succeeded)
+                {
+                    notification.MarkSent(DateTime.UtcNow, result.ProviderMessageId);
+                    logger.LogInformation("WhatsApp notification {Id} sent.", notification.Id);
+                }
+                else
+                {
+                    logger.LogWarning("WhatsApp notification {Id} failed: {Error}", notification.Id, result.Error);
+                    notification.MarkFailed(result.Error ?? "Send failed.", DateTime.UtcNow);
+                }
             }
             catch (Exception ex)
             {

@@ -61,10 +61,73 @@ RabbitMQ inbox) and **[GM.Exceptions](https://www.nuget.org/packages/GM.Exceptio
 - **CQRS** with GM.Mediator; **DDD** aggregates per channel (deriving from
   `GM.Notifications.Domain`'s `NotificationBase`); localized errors via GM.Exceptions.
 
+## Notification preferences
+
+Users choose, per **category** and **channel**, what they get. The dispatcher (GM.Notifications.Dispatching)
+decides for every message which channels it goes out on; the channel workers then deliver it as before.
+
+| Category | Push | Email | SMS | WhatsApp | Notes |
+|---|---|---|---|---|---|
+| `order_updates` | on | on | off | off | |
+| `reminders` | on | off | off | off | |
+| `promotions` | off | off | off | off | Opt-in only. Marketing consent at sign-up turns push and email on. |
+| `account` | | | | | **Mandatory**, not in the matrix: welcome, confirmations, one-time codes, security alerts, payment receipts. Sent to the channel and address the event names, else by email. |
+
+The defaults apply until a user changes a cell; only changed cells are stored. Categories are defined in
+one place, `Application/Notifications/NotificationCategories.cs`.
+
+A channel is used only when the user turned it on **and** can receive it: push needs a device with a
+token and OS permission granted; email and SMS need a verified address; WhatsApp needs a verified phone
+**and** an explicit opt-in (turning WhatsApp on in preferences records it, with its time). A channel that
+is on but cannot be used is recorded in `preferences.SkippedNotifications` with the reason
+(`no_push_device`, `email_not_verified`, `phone_missing`, `whatsapp_not_opted_in`, `template_missing`, …).
+
+Content comes from templates in the user's language (`ka`, the default, `ru`, `en`):
+`Common/Resources/NotificationTemplates{Ka,Ru,En}.resx`, keyed `{template}.{Channel}.{Part}`, with
+`{name}` placeholders. A missing translation falls back to Georgian. WhatsApp sends pre-approved templates:
+`WhatsAppTemplates:{template}` maps each to its name and parameter order. Push messages carry
+`data: { category, url }`, the url a deep link under `Notifications:DeepLinkBaseUrl`.
+
+This service keeps its own copy of what it needs about a user (email, phone, verification, language),
+fed by Identity's events (see [docs/events.md](docs/events.md)); it never calls Identity to send.
+
+### Endpoints
+
+All take the user from the access token (`[Authorize]`), never from the body or the `X-GM-User-Id`
+header. The token is checked with Identity's introspection endpoint (`IdentityApi:BaseUrl`, `ClientId`,
+`ClientSecret`).
+
+| Method | Path | |
+|---|---|---|
+| `GET` | `/api/v1/notifications/preferences` | The full matrix (`isDefault` marks untouched cells) and each channel's eligibility. |
+| `PUT` | `/api/v1/notifications/preferences` | Change some cells: `{ "preferences": [ { "category", "channel", "enabled" } ] }`. Returns the matrix. |
+| `PUT` | `/api/v1/notifications/devices` | Register or refresh this install: `{ "deviceId", "platform", "pushToken", "osPermission", "appVersion" }`. |
+| `DELETE` | `/api/v1/notifications/devices/{deviceId}` | Logout on this install. Always 204. |
+| `POST` | `/api/v1/notifications/notify` | **Development only.** Run a notification through the dispatcher: `{ "userId", "category", "templateKey", "data" }`. |
+
+`GM.Notifications.Sample.API.http` has ready-made requests. A push token is unique: registering it on
+another install moves it there. Expo's `DeviceNotRegistered` (at send time or in a delivery receipt,
+which the PushWorker checks 15 minutes after sending) deletes the device.
+
+### Configuration
+
+| Key | Where | Secret |
+|---|---|---|
+| `IdentityApi:BaseUrl`, `IdentityApi:ClientId` | API | no |
+| `IdentityApi:ClientSecret` | API | **yes**: user secrets or `IdentityApi__ClientSecret`; empty in appsettings, and without it every token is rejected |
+| `Notifications:DeepLinkBaseUrl` | API, Worker | no |
+| `Preferences:MarketingConsentType` | Worker | no: the consent type in `user.registered` that means marketing |
+| `WhatsAppTemplates:{template}:Name` / `:Parameters` | API, Worker | no |
+| `Push:AccessToken` | PushWorker | **yes**, if Expo's enhanced push security is on |
+| `Email:Username`, `Email:Password` | EmailWorker | **yes** |
+| `Sms:Provider` | SmsWorker | no: `Logging` (the default, logs instead of sending) or `Custom` (register your own `ISmsSenderService`) |
+| `WhatsApp:Provider`, `WhatsApp:ApiUrl` | WhatsAppWorker | no: `Logging` (default), `CloudApi` or `Custom` |
+| `WhatsApp:ApiToken` | WhatsAppWorker | **yes** |
+
 ## Architecture
 
 ```
-GM.Notifications.Sample.Domain/          # channel aggregates + inbox (MessagingBoundedContext)
+GM.Notifications.Sample.Domain/          # channel aggregates, preferences/contacts/devices, inbox
 GM.Notifications.Sample.Application/      # CQRS commands + queries (GM.Mediator handlers), integration events
 GM.Notifications.Sample.Common/           # shared resources & localized exceptions
 GM.Notifications.Sample.Infrastructure/   # channel sender wiring, messaging integration
@@ -77,7 +140,7 @@ GM.Notifications.Sample.PushWorker/       # delivers pending Push notifications
 GM.Notifications.Sample.SlackWorker/      # delivers pending Slack notifications
 GM.Notifications.Sample.Consumer.Worker/  # RabbitMQ consumer: events -> notifications
 GM.Notifications.Sample.Worker/           # GM.Messaging inbox worker: ingested events -> notifications
-tests/GM.Notifications.Sample.Tests/      # xUnit tests: notification aggregates, API end-to-end (admin, health)
+tests/GM.Notifications.Sample.Tests/      # xUnit tests: aggregates, API end-to-end (admin, health, preferences, devices), inbox handlers
 docs/events.md                            # the integration events Notifications consumes
 ```
 
