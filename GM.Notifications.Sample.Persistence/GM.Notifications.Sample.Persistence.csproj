@@ -8,8 +8,8 @@
 
     <ItemGroup>
         <PackageReference Include="GM.EntityFramework.Persistence" Version="3.0.0" />
-        <PackageReference Include="GM.Notifications" Version="2.0.0-dev.1" />
-        <PackageReference Include="GM.Notifications.Persistence" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications" Version="2.0.0" />
+        <PackageReference Include="GM.Notifications.Persistence" Version="2.0.0" />
         <!--
           Pinned explicitly (not just transitively via GM.EntityFramework.Domain's 10.0.10 floor):
           the Design/Tools packages below are PrivateAssets="all", so their own 10.0.11 requirement

@@ -38,7 +38,7 @@ channel and address the event names.
 | `SecurityAlertRaisedIntegrationEvent` (`user.security.alert`) | `gm.notifications.security-alert` | Identity | `Subject` | Emails a `security_alert` (to `Subject` when it is an email, else to the email on file). |
 | `UserDeletedIntegrationEvent` (`user.deleted`) | `gm.notifications.user-deleted` | Identity | (none: `UserId` is in the envelope) | Hard-deletes the user's preferences, contact, devices, skip records and notification rows. |
 | `UserContactChangedIntegrationEvent` (`user.contact-changed`) | `gm.notifications.user-contact-changed` | **Not published yet** | `Email`, `Phone` | Updates email and phone with their verification state; a change older than the stored one is ignored. |
-| `UserLanguageChangedIntegrationEvent` (`user.language-changed`) | `gm.notifications.user-language-changed` | **Not published yet** | (none) | Sets the language (`ka`, `ru`, `en`; anything else is ignored). |
+| `UserLanguageChangedIntegrationEvent` (`user.language.changed`) | `gm.notifications.user-language-changed` | Identity: `PATCH /me/preferences`, only when the language actually changes | (none) | Sets the language (`ka`, `ru`, `en`; anything else is ignored). |
 | `SessionRevokedIntegrationEvent` (`user.session-revoked`) | `gm.notifications.session-revoked` | **Not published yet** | (none) | Deletes the device with that `DeviceId`, so it gets no more pushes. Identity's sessions don't record a device id today, so Identity needs that first. |
 
 Not consumed: `user.password.reset.requested`. The reset code should reach the user through OTP's
