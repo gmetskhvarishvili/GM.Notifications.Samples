@@ -15,6 +15,8 @@ artifacts/
 appsettings.Local.json
 
 ## Build / test output
+# Local published builds (see publish/start-all.cmd)
+publish/
 [Tt]est[Rr]esults/
 *.trx
 *.coverage
