@@ -26,7 +26,7 @@ public sealed class WhatsAppNotificationsController : BaseController
     public async Task<IActionResult> SendWhatsApp([FromBody] SendWhatsAppRequest request, CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new SendWhatsAppCommand(
-            request.PhoneNumber, request.Body,
+            request.PhoneNumber, request.TemplateName, request.LanguageCode, request.Parameters,
             request.ScheduledAtUtc, request.CorrelationId), cancellationToken);
         return Ok(result);
     }
@@ -39,7 +39,7 @@ public sealed class WhatsAppNotificationsController : BaseController
     public async Task<IActionResult> SendWhatsAppBatch([FromBody] SendWhatsAppBatchRequest request, CancellationToken cancellationToken)
     {
         var items = request.Items.Select(i => new SendWhatsAppBatchItem(
-            i.PhoneNumber, i.Body, i.ScheduledAtUtc, i.CorrelationId)).ToList();
+            i.PhoneNumber, i.TemplateName, i.LanguageCode, i.Parameters, i.ScheduledAtUtc, i.CorrelationId)).ToList();
         var result = await Mediator.Send(new SendWhatsAppBatchCommand(items), cancellationToken);
         return Ok(result);
     }

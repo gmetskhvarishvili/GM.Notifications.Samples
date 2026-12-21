@@ -29,6 +29,8 @@
     <ItemGroup>
         <ProjectReference Include="..\..\GM.Notifications.Sample.API\GM.Notifications.Sample.API.csproj" />
         <ProjectReference Include="..\..\GM.Notifications.Sample.Domain\GM.Notifications.Sample.Domain.csproj" />
+        <!-- Aliased: the worker is a host too, and its Program would clash with the API's. -->
+        <ProjectReference Include="..\..\GM.Notifications.Sample.Worker\GM.Notifications.Sample.Worker.csproj" Aliases="worker" />
     </ItemGroup>
 
 </Project>

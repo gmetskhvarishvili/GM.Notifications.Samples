@@ -15,6 +15,7 @@ var notificationOptions = new NotificationOptions();
 builder.Configuration.GetSection("NotificationOptions").Bind(notificationOptions);
 builder.Services.AddSingleton(notificationOptions);
 builder.Services.AddApplication();
+builder.Services.AddNotificationDispatch(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 
 // GM.Messaging's inbox worker handles the events the consumer worker ingested, one handler per event
@@ -24,6 +25,11 @@ builder.Services.AddGMInboxWorker<InboxMessage, ApplicationDbContext>();
 builder.Services.AddGMInboxHandler<UserRegisteredIntegrationEvent, UserRegisteredInboxHandler>();
 builder.Services.AddGMInboxHandler<UserConfirmedIntegrationEvent, UserConfirmedInboxHandler>();
 builder.Services.AddGMInboxHandler<OtpGeneratedIntegrationEvent, OtpGeneratedInboxHandler>();
+builder.Services.AddGMInboxHandler<SecurityAlertRaisedIntegrationEvent, SecurityAlertRaisedInboxHandler>();
+builder.Services.AddGMInboxHandler<UserDeletedIntegrationEvent, UserDeletedInboxHandler>();
+builder.Services.AddGMInboxHandler<UserContactChangedIntegrationEvent, UserContactChangedInboxHandler>();
+builder.Services.AddGMInboxHandler<UserLanguageChangedIntegrationEvent, UserLanguageChangedInboxHandler>();
+builder.Services.AddGMInboxHandler<SessionRevokedIntegrationEvent, SessionRevokedInboxHandler>();
 
 var app = builder.Build();
 

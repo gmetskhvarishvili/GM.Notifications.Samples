@@ -1,6 +1,50 @@
-@GM.Notifications.Sample.API_HostAddress = http://localhost:5241
+@host = http://localhost:5241
+# An access token from the Identity sample. The API checks it with Identity's introspection endpoint,
+# so set IdentityApi:ClientId and IdentityApi:ClientSecret (user secrets) first.
+@token = paste-an-access-token
+@userId = 00000000-0000-0000-0000-000000000001
 
-GET {{GM.Notifications.Sample.API_HostAddress}}/weatherforecast/
+### The signed-in user's preferences: the full matrix and each channel's eligibility
+GET {{host}}/api/v1/notifications/preferences
+Authorization: Bearer {{token}}
 Accept: application/json
 
-###
+### Turn promotions on for push, reminders off for push
+PUT {{host}}/api/v1/notifications/preferences
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "preferences": [
+    { "category": "promotions", "channel": "push", "enabled": true },
+    { "category": "reminders", "channel": "push", "enabled": false }
+  ]
+}
+
+### Register this install (on every app start, and when the token or permission changes)
+PUT {{host}}/api/v1/notifications/devices
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deviceId": "6f1c0b8e-install",
+  "platform": "ios",
+  "pushToken": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+  "osPermission": "granted",
+  "appVersion": "1.4.0"
+}
+
+### Logout on this install
+DELETE {{host}}/api/v1/notifications/devices/6f1c0b8e-install
+Authorization: Bearer {{token}}
+
+### Development only: notify a user as a business event would
+POST {{host}}/api/v1/notifications/notify
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "category": "order_updates",
+  "templateKey": "order_shipped",
+  "data": { "orderId": "42" }
+}

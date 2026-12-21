@@ -1,0 +1,74 @@
+using GM.Notifications.Dispatching;
+using GM.Notifications.Domain.Enums;
+
+namespace GM.Notifications.Sample.Application.Notifications;
+
+/// <summary>
+/// The sample's notification categories, all defined here. To add one, add a constant and one line in
+/// <see cref="Register"/>; it then shows up in the preferences matrix with the defaults given there.
+/// </summary>
+public static class NotificationCategories
+{
+    public const string OrderUpdates = "order_updates";
+    public const string Reminders = "reminders";
+    public const string Promotions = "promotions";
+
+    /// <summary>
+    /// Mandatory account messages (welcome, confirmations, one-time codes, password reset, security alerts, payment
+    /// receipts): they bypass preferences, go by email unless the event names a channel, and are never a toggle.
+    /// </summary>
+    public const string Account = "account";
+
+    public static void Register(DispatchingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options
+            .AddCategory(OrderUpdates, NotificationChannel.Push, NotificationChannel.Email)
+            .AddCategory(Reminders, NotificationChannel.Push)
+            .AddOptInCategory(Promotions)
+            .AddMandatoryCategory(Account);
+    }
+}
+
+/// <summary>The template keys the sample renders (Common/Resources/NotificationTemplates*.resx).</summary>
+public static class NotificationTemplateKeys
+{
+    public const string OrderShipped = "order_shipped";
+    public const string AppointmentReminder = "appointment_reminder";
+    public const string Promotion = "promotion";
+    public const string Welcome = "welcome";
+    public const string ContactConfirmed = "contact_confirmed";
+    public const string OtpCode = "otp_code";
+    public const string SecurityAlert = "security_alert";
+    public const string PaymentReceipt = "payment_receipt";
+}
+
+/// <summary>The wire names of the user-facing channels in the preferences API.</summary>
+public static class ChannelNames
+{
+    public const string Push = "push";
+    public const string Email = "email";
+    public const string Sms = "sms";
+    public const string WhatsApp = "whatsapp";
+
+    public static string ToName(NotificationChannel channel) => channel switch
+    {
+        NotificationChannel.Push => Push,
+        NotificationChannel.Email => Email,
+        NotificationChannel.Sms => Sms,
+        NotificationChannel.WhatsApp => WhatsApp,
+        _ => throw new ArgumentOutOfRangeException(nameof(channel), channel, "Not a user-facing channel."),
+    };
+
+    public static bool TryParse(string? name, out NotificationChannel channel)
+    {
+        switch (name)
+        {
+            case Push: channel = NotificationChannel.Push; return true;
+            case Email: channel = NotificationChannel.Email; return true;
+            case Sms: channel = NotificationChannel.Sms; return true;
+            case WhatsApp: channel = NotificationChannel.WhatsApp; return true;
+            default: channel = default; return false;
+        }
+    }
+}

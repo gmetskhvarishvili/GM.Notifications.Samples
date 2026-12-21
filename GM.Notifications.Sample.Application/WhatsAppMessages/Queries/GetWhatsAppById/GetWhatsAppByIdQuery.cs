@@ -9,7 +9,9 @@ public sealed record GetWhatsAppByIdQuery(Guid Id) : IRequest<WhatsAppNotificati
 public sealed record WhatsAppNotificationDto(
     Guid Id,
     string PhoneNumber,
-    string Body,
+    string TemplateName,
+    string LanguageCode,
+    IReadOnlyList<string> Parameters,
     NotificationStatus Status,
     int RetryCount,
     int MaxRetries,
@@ -30,7 +32,7 @@ public sealed class GetWhatsAppByIdQueryHandler(IUnitOfWork unitOfWork)
 
         if (n is null) return null;
 
-        return new WhatsAppNotificationDto(n.Id, n.PhoneNumber, n.Body,
+        return new WhatsAppNotificationDto(n.Id, n.PhoneNumber, n.TemplateName, n.LanguageCode, n.Parameters,
             n.Status, n.RetryCount, n.MaxRetries, n.CreatedAtUtc,
             n.ScheduledAtUtc, n.SentAtUtc, n.FailedAtUtc, n.FailureReason, n.CorrelationId);
     }

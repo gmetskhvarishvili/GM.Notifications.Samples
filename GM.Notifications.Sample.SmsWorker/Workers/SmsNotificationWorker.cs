@@ -56,9 +56,17 @@ public sealed class SmsNotificationWorker(
                     notification.Body,
                     notification.CorrelationId);
 
-                await sender.SendAsync(message, ct);
-                notification.MarkSent(DateTime.UtcNow);
-                logger.LogInformation("SMS notification {Id} sent.", notification.Id);
+                var result = await sender.SendAsync(message, ct);
+                if (result.Succeeded)
+                {
+                    notification.MarkSent(DateTime.UtcNow, result.ProviderMessageId);
+                    logger.LogInformation("SMS notification {Id} sent.", notification.Id);
+                }
+                else
+                {
+                    logger.LogWarning("SMS notification {Id} failed: {Error}", notification.Id, result.Error);
+                    notification.MarkFailed(result.Error ?? "Send failed.", DateTime.UtcNow);
+                }
             }
             catch (Exception ex)
             {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification templates, one file per language (ka is the fallback). Keys: {templateKey}.{Channel}.{Part}.
+     {name} placeholders are filled from the notification data. WhatsApp templates are configured (WhatsAppTemplates). -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="order_shipped.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="appointment_reminder.Push.Url" xml:space="preserve"><value>appointments/{appointmentId}</value></data>
+  <data name="promotion.Push.Url" xml:space="preserve"><value>promotions/{promotionId}</value></data>
+  <data name="otp_code.Sms.Body" xml:space="preserve"><value>{message}</value></data>
+  <data name="order_shipped.Push.Title" xml:space="preserve"><value>Your order is on its way</value></data>
+  <data name="order_shipped.Push.Body" xml:space="preserve"><value>Order #{orderId} has shipped.</value></data>
+  <data name="order_shipped.Email.Subject" xml:space="preserve"><value>Order #{orderId} has shipped</value></data>
+  <data name="order_shipped.Email.Body" xml:space="preserve"><value>Your order #{orderId} has shipped and will arrive soon.</value></data>
+  <data name="order_shipped.Sms.Body" xml:space="preserve"><value>Order #{orderId} has shipped.</value></data>
+  <data name="appointment_reminder.Push.Title" xml:space="preserve"><value>Reminder</value></data>
+  <data name="appointment_reminder.Push.Body" xml:space="preserve"><value>Your appointment starts at {time}.</value></data>
+  <data name="promotion.Push.Title" xml:space="preserve"><value>{title}</value></data>
+  <data name="promotion.Push.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="promotion.Email.Subject" xml:space="preserve"><value>{title}</value></data>
+  <data name="promotion.Email.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="welcome.Email.Subject" xml:space="preserve"><value>Welcome!</value></data>
+  <data name="welcome.Email.Body" xml:space="preserve"><value>Hello {username}, thanks for signing up.</value></data>
+  <data name="contact_confirmed.Email.Subject" xml:space="preserve"><value>Email confirmed</value></data>
+  <data name="contact_confirmed.Email.Body" xml:space="preserve"><value>Your email address is confirmed.</value></data>
+  <data name="contact_confirmed.Sms.Body" xml:space="preserve"><value>Your phone number is confirmed.</value></data>
+  <data name="otp_code.Email.Subject" xml:space="preserve"><value>Your one-time code</value></data>
+  <data name="otp_code.Email.Body" xml:space="preserve"><value>{message}</value></data>
+  <data name="security_alert.Email.Subject" xml:space="preserve"><value>Security alert</value></data>
+  <data name="security_alert.Email.Body" xml:space="preserve"><value>Something happened on your account: {alertType}. If this wasn't you, contact us.</value></data>
+  <data name="payment_receipt.Email.Subject" xml:space="preserve"><value>Payment receipt #{receiptId}</value></data>
+  <data name="payment_receipt.Email.Body" xml:space="preserve"><value>We received your payment of {amount} {currency}. Receipt #{receiptId}.</value></data>
+</root>

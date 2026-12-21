@@ -1,8 +1,8 @@
 # Integration event catalog
 
 The events the Notifications service consumes. It publishes none: the Identity and OTP services publish
-these through their **outbox**, and Notifications takes them in through an **inbox** and turns each one
-into a notification (email, SMS or WhatsApp) that a channel worker then delivers. This is the only
+these through their **outbox**, and Notifications takes them in through an **inbox**, keeps its own copy of
+what it needs about each user (contact details, language), and sends notifications that the channel workers deliver. This is the only
 coupling between the services. The publishers' side is in the Identity sample's `docs/events.md`.
 
 ## Envelope
@@ -22,19 +22,44 @@ from the incoming message-type header. Never change it when moving or renaming t
 
 ## Catalog
 
-All three are bound on the `gm.events` topic exchange by `ConsumerTopology` in
+All are bound on the `gm.events` topic exchange by `ConsumerTopology` in
 `GM.Notifications.Sample.Consumer.Worker/appsettings.json`. Messages the consumer still fails after
 Wolverine's retries go to the dead-letter queue `gm.notifications.dead-letter`.
 
-| Event (`MessageIdentity`) | Routing key | Queue | Published by | `[SensitiveData]` fields | Consumer handler (ingests) | Inbox handler (sends) |
-|---|---|---|---|---|---|---|
-| `UserRegisteredIntegrationEvent` (`user.registered`) | `user.registered` | `gm.notifications.user-registered` | Identity — `CreateUser` | `Email`, `Username`, `PhoneNumber` | `UserRegisteredHandler` | `UserRegisteredInboxHandler` → `SendEmailCommand` (welcome email) |
-| `UserConfirmedIntegrationEvent` (`user.confirmed`) | `user.confirmed` | `gm.notifications.user-confirmed` | Identity — `ConfirmUser` | `Subject` | `UserConfirmedHandler` | `UserConfirmedInboxHandler` → by `ConfirmationType`: `0` `SendEmailCommand`, `1` `SendSmsCommand`, `2` `SendWhatsAppCommand` |
-| `OtpGeneratedIntegrationEvent` (`otp.generated`) | `otp.generated` | `gm.notifications.otp-generated` | OTP — `GenerateOtp` | `Destination`, `Message` | `OtpGeneratedHandler` | `OtpGeneratedInboxHandler` → by `Channel`: `0` `SendEmailCommand`, `1` `SendSmsCommand`, `2` `SendWhatsAppCommand` |
+Every message to a user goes through `DispatchNotificationCommand` (GM.Notifications.Dispatching). The
+account messages below are the **mandatory** `account` category: they ignore preferences and go to the
+channel and address the event names.
+
+| Event (`MessageIdentity`) | Queue | Published by | `[SensitiveData]` fields | Inbox handler does |
+|---|---|---|---|---|
+| `UserRegisteredIntegrationEvent` (`user.registered`) | `gm.notifications.user-registered` | Identity: `CreateUser` | `Email`, `Username`, `PhoneNumber` | Stores the contact (unverified); turns promotions on for push and email when `Consents` holds `Preferences:MarketingConsentType`; sends the `welcome` email to the event's email. |
+| `UserConfirmedIntegrationEvent` (`user.confirmed`) | `gm.notifications.user-confirmed` | Identity: `ConfirmUser` | `Subject` | Marks the email (`ConfirmationType` 0) or phone (1 SMS, 2 WhatsApp) verified and acknowledges it on that channel (`contact_confirmed`). A WhatsApp confirmation is **not** a WhatsApp opt-in. |
+| `OtpGeneratedIntegrationEvent` (`otp.generated`) | `gm.notifications.otp-generated` | OTP: `GenerateOtp` | `Destination`, `Message` | Sends the code (`otp_code`) by `Channel`: `1` SMS, `2` email (GM.OTP's `OtpChannel`). |
+| `SecurityAlertRaisedIntegrationEvent` (`user.security.alert`) | `gm.notifications.security-alert` | Identity | `Subject` | Emails a `security_alert` (to `Subject` when it is an email, else to the email on file). |
+| `UserDeletedIntegrationEvent` (`user.deleted`) | `gm.notifications.user-deleted` | Identity | (none: `UserId` is in the envelope) | Hard-deletes the user's preferences, contact, devices, skip records and notification rows. |
+| `UserContactChangedIntegrationEvent` (`user.contact-changed`) | `gm.notifications.user-contact-changed` | **Not published yet** | `Email`, `Phone` | Updates email and phone with their verification state; a change older than the stored one is ignored. |
+| `UserLanguageChangedIntegrationEvent` (`user.language-changed`) | `gm.notifications.user-language-changed` | **Not published yet** | (none) | Sets the language (`ka`, `ru`, `en`; anything else is ignored). |
+| `SessionRevokedIntegrationEvent` (`user.session-revoked`) | `gm.notifications.session-revoked` | **Not published yet** | (none) | Deletes the device with that `DeviceId`, so it gets no more pushes. Identity's sessions don't record a device id today, so Identity needs that first. |
+
+Not consumed: `user.password.reset.requested`. The reset code should reach the user through OTP's
+`otp.generated` like every other code; having OTP issue it is a follow-up on the OTP and Identity side.
 
 The consumer handlers are in `GM.Notifications.Sample.Consumer.Worker/Handlers`; the inbox handlers in
 `GM.Notifications.Sample.Worker/InboxHandlers/NotificationInboxHandlers.cs`, registered with
 `AddGMInboxHandler<TEvent, THandler>()` in the Worker's `Program.cs`.
+
+### Business events (planned)
+
+Notifications for the toggleable categories come from business events that nothing publishes yet. When
+they exist, each gets an inbox handler that sends `DispatchNotificationCommand` with its category:
+
+| Event | Category | Template |
+|---|---|---|
+| `order.status.changed` | `order_updates` | `order_shipped` (one per status) |
+| `reminder.due` | `reminders` | `appointment_reminder` |
+| `campaign.published` | `promotions` | `promotion` |
+
+Until then, `POST /api/v1/notifications/notify` (Development only) runs the same dispatch by hand.
 
 ## Personal data
 
@@ -58,8 +83,8 @@ configuration. See "Personal data in events" in the GM.Messaging README.
 ```
 Identity / OTP outbox ──(gm.events, routing key)──▶ gm.notifications.<event> queue
   Consumer.Worker handler ── IngestAsync ──▶ inbox_messages row (encrypted)
-  Worker (GM.Messaging inbox worker) ── IInboxHandler<TEvent> ──▶ Send{Channel}Command
-    → Pending notification row (same transaction as marking the inbox row handled)
+  Worker (GM.Messaging inbox worker) ── IInboxHandler<TEvent> ──▶ contact commands / DispatchNotificationCommand
+    → contact rows, Pending notification rows and skip records (same transaction as marking the inbox row handled)
   {Channel}Worker ── delivers ──▶ MarkSent / MarkFailed (retry)
 ```
 
@@ -72,7 +97,11 @@ Identity / OTP outbox ──(gm.events, routing key)──▶ gm.notifications.<
 - **Handled once, in one transaction.** The inbox worker runs each handler in the same transaction as
   marking its row handled, so the notification the send command saves commits with it. A failure rolls
   back and is retried with backoff, then dead-lettered (`Messaging:Inbox`).
-- **Ordering.** Not guaranteed across events; the handlers don't depend on order.
+- **Idempotent handlers.** A replayed event changes nothing: contact commands upsert, deletes tolerate
+  missing rows, and `DispatchNotificationCommand` does nothing when a message with the same correlation
+  id (the event id) and template was already dispatched.
+- **Ordering.** Not guaranteed across events. Contact changes carry their time, and an older one never
+  overwrites a newer one; registration only fills in details that are not stored yet.
 
 ## Operating it
 
@@ -86,6 +115,6 @@ They're mapped with `AllowAnonymous` here; a real service passes its own authori
    with the publisher's `[MessageIdentity("...")]` and its `[SensitiveData]` properties.
 2. Bind its routing key to a new `gm.notifications.<event>` queue in the Consumer.Worker's `ConsumerTopology`.
 3. Add a consumer handler that only calls `inbox.IngestAsync(message, ...)`.
-4. Add an `IInboxHandler<X>` in the Worker that sends the matching command, and register it with
+4. Add an `IInboxHandler<X>` in the Worker that sends `DispatchNotificationCommand` (or a contact command), and register it with
    `AddGMInboxHandler<X, XInboxHandler>()`. Keep it idempotent.
 5. Add the row to the catalog above.

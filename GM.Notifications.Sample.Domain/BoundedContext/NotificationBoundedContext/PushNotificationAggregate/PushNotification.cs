@@ -15,8 +15,9 @@ public sealed class PushNotification : GM.Notifications.Domain.Entities.PushNoti
         int maxRetries,
         string? data,
         DateTime? scheduledAtUtc,
-        string? correlationId)
-        : base(deviceToken, title, body, maxRetries, data, scheduledAtUtc, correlationId)
+        string? correlationId,
+        Guid? userId)
+        : base(deviceToken, title, body, maxRetries, data, scheduledAtUtc, correlationId, userId)
     {
     }
 
@@ -27,6 +28,7 @@ public sealed class PushNotification : GM.Notifications.Domain.Entities.PushNoti
         int maxRetries,
         string? data = null,
         DateTime? scheduledAtUtc = null,
-        string? correlationId = null) =>
-        new(deviceToken, title, body, maxRetries, data, scheduledAtUtc, correlationId);
+        string? correlationId = null,
+        Guid? userId = null) =>
+        new(deviceToken, title, body, maxRetries, data, scheduledAtUtc, correlationId, userId);
 }

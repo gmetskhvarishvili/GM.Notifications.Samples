@@ -7,7 +7,9 @@ namespace GM.Notifications.Sample.Application.WhatsAppMessages.Commands.SendWhat
 
 public sealed record SendWhatsAppCommand(
     string PhoneNumber,
-    string Body,
+    string TemplateName,
+    string LanguageCode,
+    IReadOnlyList<string> Parameters,
     DateTime? ScheduledAtUtc = null,
     string? CorrelationId = null,
     Guid? UserId = null) : IRequest<SendWhatsAppResult>;
@@ -21,7 +23,9 @@ public sealed class SendWhatsAppCommandHandler(IUnitOfWork unitOfWork, Notificat
     {
         var notification = WhatsAppNotification.Create(
             request.PhoneNumber,
-            request.Body,
+            request.TemplateName,
+            request.LanguageCode,
+            request.Parameters,
             options.MaxRetries,
             request.ScheduledAtUtc,
             request.CorrelationId,

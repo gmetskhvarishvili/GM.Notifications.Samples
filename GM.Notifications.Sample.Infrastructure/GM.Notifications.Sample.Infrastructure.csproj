@@ -14,12 +14,12 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" />
         <PackageReference Include="GM.Messaging" Version="6.0.0" />
         <PackageReference Include="GM.HealthChecks.EntityFramework" Version="1.3.0" />
-        <PackageReference Include="GM.Notifications" Version="1.0.1" />
-        <PackageReference Include="GM.Notifications.Email" Version="1.0.1" />
-        <PackageReference Include="GM.Notifications.SMS" Version="1.0.1" />
-        <PackageReference Include="GM.Notifications.WhatsApp" Version="1.0.1" />
-        <PackageReference Include="GM.Notifications.Push" Version="1.0.1" />
-        <PackageReference Include="GM.Notifications.Slack" Version="1.0.1" />
+        <PackageReference Include="GM.Notifications" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications.Email" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications.SMS" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications.WhatsApp" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications.Push" Version="2.0.0-dev.1" />
+        <PackageReference Include="GM.Notifications.Slack" Version="2.0.0-dev.1" />
     </ItemGroup>
 
     <ItemGroup>

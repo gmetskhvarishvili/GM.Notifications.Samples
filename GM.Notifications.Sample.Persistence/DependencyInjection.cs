@@ -6,6 +6,10 @@ using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.P
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.SlackMessageAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.SmsNotificationAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.BoundedContext.NotificationBoundedContext.WhatsAppNotificationAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.NotificationPreferenceAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.SkippedNotificationAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.UserContactAggregate.Interfaces;
+using GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.UserDeviceAggregate.Interfaces;
 using GM.Notifications.Sample.Domain.SeedWork;
 using GM.Notifications.Sample.Persistence.Context;
 using GM.Notifications.Sample.Persistence.Repositories;
@@ -63,6 +67,10 @@ public static class DependencyInjection
         services.AddTransient<IPushNotificationRepository, PushNotificationRepository>();
         services.AddTransient<ISlackNotificationRepository, SlackNotificationRepository>();
         services.AddTransient<IInboxMessageRepository, InboxMessageRepository>();
+        services.AddTransient<INotificationPreferenceRepository, NotificationPreferenceRepository>();
+        services.AddTransient<IUserContactRepository, UserContactRepository>();
+        services.AddTransient<IUserDeviceRepository, UserDeviceRepository>();
+        services.AddTransient<ISkippedNotificationRepository, SkippedNotificationRepository>();
         services.AddTransient<IUnitOfWork, UnitOfWork.UnitOfWork>();
         // The inbox, GM.Messaging's save interceptors on ApplicationDbContext, and personal data from configuration:
         // the key ring when Messaging:SensitiveData:Keys is set (the consumer and inbox worker read [SensitiveData]

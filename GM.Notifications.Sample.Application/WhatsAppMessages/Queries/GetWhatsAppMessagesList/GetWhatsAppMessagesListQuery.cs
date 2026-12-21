@@ -30,7 +30,7 @@ public sealed class GetWhatsAppMessagesListQueryHandler(IUnitOfWork unitOfWork)
             .OrderByDescending(x => x.CreatedAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(n => new WhatsAppNotificationDto(n.Id, n.PhoneNumber, n.Body,
+            .Select(n => new WhatsAppNotificationDto(n.Id, n.PhoneNumber, n.TemplateName, n.LanguageCode, n.Parameters,
                 n.Status, n.RetryCount, n.MaxRetries, n.CreatedAtUtc,
                 n.ScheduledAtUtc, n.SentAtUtc, n.FailedAtUtc, n.FailureReason, n.CorrelationId))
             .ToList();

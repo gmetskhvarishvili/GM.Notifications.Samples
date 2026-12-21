@@ -10,21 +10,25 @@ public sealed class WhatsAppNotification : GM.Notifications.Domain.Entities.What
 
     private WhatsAppNotification(
         string phoneNumber,
-        string body,
+        string templateName,
+        string languageCode,
+        IEnumerable<string> parameters,
         int maxRetries,
         DateTime? scheduledAtUtc,
         string? correlationId,
         Guid? userId)
-        : base(phoneNumber, body, maxRetries, scheduledAtUtc, correlationId, userId)
+        : base(phoneNumber, templateName, languageCode, parameters, maxRetries, scheduledAtUtc, correlationId, userId)
     {
     }
 
     public static WhatsAppNotification Create(
         string phoneNumber,
-        string body,
+        string templateName,
+        string languageCode,
+        IEnumerable<string> parameters,
         int maxRetries,
         DateTime? scheduledAtUtc = null,
         string? correlationId = null,
         Guid? userId = null) =>
-        new(phoneNumber, body, maxRetries, scheduledAtUtc, correlationId, userId);
+        new(phoneNumber, templateName, languageCode, parameters, maxRetries, scheduledAtUtc, correlationId, userId);
 }

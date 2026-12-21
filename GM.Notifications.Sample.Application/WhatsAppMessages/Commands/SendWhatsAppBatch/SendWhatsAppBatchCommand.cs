@@ -10,7 +10,9 @@ public sealed record SendWhatsAppBatchCommand(
 
 public sealed record SendWhatsAppBatchItem(
     string PhoneNumber,
-    string Body,
+    string TemplateName,
+    string LanguageCode,
+    IReadOnlyList<string> Parameters,
     DateTime? ScheduledAtUtc = null,
     string? CorrelationId = null);
 
@@ -26,7 +28,7 @@ public sealed class SendWhatsAppBatchCommandHandler(IUnitOfWork unitOfWork, Noti
         foreach (var item in request.Items)
         {
             var notification = WhatsAppNotification.Create(
-                item.PhoneNumber, item.Body,
+                item.PhoneNumber, item.TemplateName, item.LanguageCode, item.Parameters,
                 options.MaxRetries, item.ScheduledAtUtc, item.CorrelationId);
 
             await unitOfWork.WhatsAppNotificationRepository.AddAsync(notification, cancellationToken);

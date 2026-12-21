@@ -1,0 +1,5 @@
+using GM.EntityFramework.Domain.Repositories;
+
+namespace GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoundedContext.NotificationPreferenceAggregate.Interfaces;
+
+public interface INotificationPreferenceRepository : IGenericRepository<NotificationPreference>;
