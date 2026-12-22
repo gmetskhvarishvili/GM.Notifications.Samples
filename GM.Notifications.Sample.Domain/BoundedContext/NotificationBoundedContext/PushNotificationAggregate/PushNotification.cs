@@ -21,6 +21,9 @@ public sealed class PushNotification : GM.Notifications.Domain.Entities.PushNoti
     {
     }
 
+    /// <summary>When the user read it in the app's notification list; null while unread.</summary>
+    public DateTime? ReadAtUtc { get; private set; }
+
     public static PushNotification Create(
         string deviceToken,
         string title,
