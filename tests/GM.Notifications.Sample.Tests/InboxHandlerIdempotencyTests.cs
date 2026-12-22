@@ -111,6 +111,35 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OtpGenerated_ForEmail_QueuesAnEmail()
+    {
+        if (!_infraReady) return;
+        var email = $"{Guid.NewGuid():N}@example.com";
+
+        await TwiceAsync<OtpGeneratedIntegrationEvent, OtpGeneratedInboxHandler>(
+            new OtpGeneratedIntegrationEvent(email, 0, "confirm_user", "123456"));
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var queued = Assert.Single(await unitOfWork.EmailNotificationRepository.FindAsync(e => e.To == email, true));
+            Assert.Contains("123456", queued.Body, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public async Task OtpGenerated_ForWhatsApp_QueuesAWhatsAppMessage()
+    {
+        if (!_infraReady) return;
+        var phone = $"+9955{Random.Shared.Next(10_000_000, 99_999_999)}";
+
+        await TwiceAsync<OtpGeneratedIntegrationEvent, OtpGeneratedInboxHandler>(
+            new OtpGeneratedIntegrationEvent(phone, 2, "confirm_user", "123456"));
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+            Assert.Single(await unitOfWork.WhatsAppNotificationRepository.FindAsync(w => w.PhoneNumber == phone, true)));
+    }
+
+    [Fact]
     public async Task SessionRevoked_RemovesTheDevice_AndTolerantlyRepeats()
     {
         if (!_infraReady) return;

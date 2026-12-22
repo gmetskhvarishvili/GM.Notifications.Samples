@@ -24,7 +24,11 @@ public sealed class DispatchNotificationCommandHandler(INotificationDispatcher d
             && await AlreadyDispatchedAsync(correlationId, request.Request.TemplateKey, cancellationToken))
             return new DispatchResult([]);
 
-        var result = await dispatcher.NotifyAsync(request.Request, cancellationToken);
+        // A push is stored once per device; the correlation id is what tells the copies are one notification.
+        var notification = request.Request.CorrelationId is null
+            ? request.Request with { CorrelationId = Guid.NewGuid().ToString() }
+            : request.Request;
+        var result = await dispatcher.NotifyAsync(notification, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return result;
     }

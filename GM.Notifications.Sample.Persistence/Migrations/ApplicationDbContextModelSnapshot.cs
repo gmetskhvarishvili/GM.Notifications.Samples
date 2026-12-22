@@ -424,6 +424,10 @@ namespace GM.Notifications.Sample.Persistence.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("provider_message_id");
 
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at_utc");
+
                     b.Property<DateTime?>("ReceiptCheckedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("receipt_checked_at_utc");
