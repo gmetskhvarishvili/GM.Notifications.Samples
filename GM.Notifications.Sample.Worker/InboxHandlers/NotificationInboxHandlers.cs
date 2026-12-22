@@ -82,11 +82,12 @@ public sealed class OtpGeneratedInboxHandler(IMediator mediator) : IInboxHandler
 {
     public async Task HandleAsync(OtpGeneratedIntegrationEvent integrationEvent, CancellationToken cancellationToken)
     {
-        // GM.OTP's OtpChannel: Sms = 1, Email = 2.
+        // GM.OTP passes on the requester's channel, numbered like Identity's ConfirmationType.
         var channel = integrationEvent.Channel switch
         {
+            0 => NotificationChannel.Email,
             1 => NotificationChannel.Sms,
-            2 => NotificationChannel.Email,
+            2 => NotificationChannel.WhatsApp,
             _ => throw new InvalidOperationException($"Unknown OTP channel: {integrationEvent.Channel}"),
         };
 
