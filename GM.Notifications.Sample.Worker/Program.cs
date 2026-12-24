@@ -4,6 +4,7 @@ using GM.Notifications.Sample.Application;
 using GM.Notifications.Sample.Persistence;
 using GM.Notifications.Sample.Persistence.Context;
 using GM.Notifications.Sample.Domain.BoundedContext.MessagingBoundedContext.InboxMessageAggregate;
+using GM.Notifications.Sample.Application.Events.Orders;
 using GM.Notifications.Sample.Application.Events.Otp;
 using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Worker.InboxHandlers;
@@ -30,6 +31,7 @@ builder.Services.AddGMInboxHandler<UserDeletedIntegrationEvent, UserDeletedInbox
 builder.Services.AddGMInboxHandler<UserContactChangedIntegrationEvent, UserContactChangedInboxHandler>();
 builder.Services.AddGMInboxHandler<UserLanguageChangedIntegrationEvent, UserLanguageChangedInboxHandler>();
 builder.Services.AddGMInboxHandler<SessionRevokedIntegrationEvent, SessionRevokedInboxHandler>();
+builder.Services.AddGMInboxHandler<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>();
 
 var app = builder.Build();
 

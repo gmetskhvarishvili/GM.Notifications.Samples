@@ -14,6 +14,11 @@ internal static class UserInbox
     public static IQueryable<PushNotification> Inbox(this IUnitOfWork unitOfWork, Guid userId, DateTime nowUtc) =>
         unitOfWork.PushNotificationRepository.Query(true).Where(IsVisibleTo(userId, nowUtc));
 
+    /// <summary>Of the copies sent to several devices, only the one with the lowest id.</summary>
+    public static IQueryable<PushNotification> OncePerNotification(this IQueryable<PushNotification> inbox) =>
+        inbox.Where(x => x.CorrelationId == null || !inbox.Any(copy =>
+            copy.CorrelationId == x.CorrelationId && copy.TemplateKey == x.TemplateKey && copy.Id.CompareTo(x.Id) < 0));
+
     private static Expression<Func<PushNotification, bool>> IsVisibleTo(Guid userId, DateTime nowUtc) =>
         x => x.UserId == userId
              && x.Status != NotificationStatus.Cancelled

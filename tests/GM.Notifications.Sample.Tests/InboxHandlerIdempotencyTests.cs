@@ -1,7 +1,9 @@
 extern alias worker;
 
 using GM.Messaging.Persistence.Inbox;
+using GM.Notifications.Domain.Enums;
 using GM.Notifications.Domain.Preferences;
+using GM.Notifications.Sample.Application.Events.Orders;
 using GM.Notifications.Sample.Application.Events.Otp;
 using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Domain.SeedWork;
@@ -206,6 +208,78 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
             Assert.Equal("ru", contact.Language);
         });
     }
+
+    [Theory]
+    [InlineData("specialist", "new", "jobs")]
+    [InlineData("specialist", "cancelled", "jobs")]
+    [InlineData("customer", "accepted", "orders")]
+    [InlineData("customer", "declined", "orders")]
+    [InlineData("customer", "onTheWay", "orders")]
+    [InlineData("customer", "started", "orders")]
+    [InlineData("customer", "finished", "orders")]
+    [InlineData("customer", "cancelled", "orders")]
+    public async Task OrderStatusChanged_IsInTheListOnce_EvenWithoutAPhone(string role, string status, string page)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var orderId = Guid.NewGuid();
+        await UseLanguageAsync(userId, "en");
+
+        await TwiceAsync<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>(
+            new OrderStatusChangedIntegrationEvent(orderId, 1048, userId, role, status, "Cleaning") { UserId = Guid.NewGuid() });
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var entry = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+            Assert.Equal(NotificationStatus.Failed, entry.Status); // nothing for the push worker
+            Assert.Equal("order_updates", entry.Category);
+            Assert.NotEmpty(entry.Title);
+            Assert.Contains("#1048", entry.Body, StringComparison.Ordinal);
+            Assert.Contains("Cleaning", entry.Body, StringComparison.Ordinal);
+            Assert.DoesNotContain("{", entry.Body, StringComparison.Ordinal);
+            Assert.Contains($"{page}/{orderId}", entry.Data!, StringComparison.Ordinal);
+            Assert.False(await unitOfWork.EmailNotificationRepository.ExistsAsync(e => e.UserId == userId));
+        });
+    }
+
+    [Fact]
+    public async Task OrderStatusChanged_IsPushedToAPhoneThatTakesIt_WithoutASecondEntry()
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var token = $"ExponentPushToken[{Guid.NewGuid():N}]";
+        // Rolled back below: a running push worker would otherwise try to deliver to the made-up token.
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        await unitOfWork.UserDeviceRepository.AddAsync(UserDevice.Create(userId, "install-1", DevicePlatform.Android,
+            token, PushPermissionStatus.Granted, "1.0", DateTime.UtcNow));
+        await unitOfWork.SaveChangesAsync();
+
+        await ActivatorUtilities.CreateInstance<OrderStatusChangedInboxHandler>(scope.ServiceProvider).HandleAsync(
+            new OrderStatusChangedIntegrationEvent(Guid.NewGuid(), 7, userId, "customer", "accepted", "Cleaning"), CancellationToken.None);
+
+        var push = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+        Assert.Equal(NotificationStatus.Pending, push.Status);
+        Assert.Equal(token, push.DeviceToken);
+        await transaction.RollbackAsync();
+    }
+
+    [Fact]
+    public async Task OrderStatusChanged_ToAnUnknownStatus_IsIgnored()
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        await TwiceAsync<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>(
+            new OrderStatusChangedIntegrationEvent(Guid.NewGuid(), 7, userId, "customer", "teleported", null));
+        await WithUnitOfWorkAsync(async unitOfWork =>
+            Assert.False(await unitOfWork.PushNotificationRepository.ExistsAsync(p => p.UserId == userId)));
+    }
+
+    private Task UseLanguageAsync(Guid userId, string language) =>
+        TwiceAsync<UserLanguageChangedIntegrationEvent, UserLanguageChangedInboxHandler>(
+            new UserLanguageChangedIntegrationEvent(language) { UserId = userId });
 
     private async Task TwiceAsync<TEvent, THandler>(TEvent @event)
         where TEvent : GM.Messaging.Domain.Events.IIntegrationEvent

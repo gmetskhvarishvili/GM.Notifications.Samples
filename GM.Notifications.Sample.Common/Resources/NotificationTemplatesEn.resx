@@ -32,4 +32,28 @@
   <data name="security_alert.Email.Body" xml:space="preserve"><value>Something happened on your account: {alertType}. If this wasn't you, contact us.</value></data>
   <data name="payment_receipt.Email.Subject" xml:space="preserve"><value>Payment receipt #{receiptId}</value></data>
   <data name="payment_receipt.Email.Body" xml:space="preserve"><value>We received your payment of {amount} {currency}. Receipt #{receiptId}.</value></data>
+  <data name="job_new.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_new.Push.Title" xml:space="preserve"><value>New order</value></data>
+  <data name="job_new.Push.Body" xml:space="preserve"><value>{service}, order #{number}. Accept or decline it.</value></data>
+  <data name="job_cancelled.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_cancelled.Push.Title" xml:space="preserve"><value>Order cancelled</value></data>
+  <data name="job_cancelled.Push.Body" xml:space="preserve"><value>Order #{number} ({service}) was cancelled.</value></data>
+  <data name="order_accepted.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_accepted.Push.Title" xml:space="preserve"><value>Your order is accepted</value></data>
+  <data name="order_accepted.Push.Body" xml:space="preserve"><value>The specialist accepted order #{number} ({service}).</value></data>
+  <data name="order_declined.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_declined.Push.Title" xml:space="preserve"><value>The specialist can’t come</value></data>
+  <data name="order_declined.Push.Body" xml:space="preserve"><value>The specialist declined order #{number} ({service}). You get the full payment back.</value></data>
+  <data name="order_on_the_way.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_on_the_way.Push.Title" xml:space="preserve"><value>The specialist is on the way</value></data>
+  <data name="order_on_the_way.Push.Body" xml:space="preserve"><value>They have set off for order #{number} ({service}).</value></data>
+  <data name="order_started.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_started.Push.Title" xml:space="preserve"><value>The work has started</value></data>
+  <data name="order_started.Push.Body" xml:space="preserve"><value>The specialist started order #{number} ({service}).</value></data>
+  <data name="order_finished.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_finished.Push.Title" xml:space="preserve"><value>The work is done</value></data>
+  <data name="order_finished.Push.Body" xml:space="preserve"><value>Look at the photos of order #{number} ({service}), then approve it or report a problem.</value></data>
+  <data name="order_cancelled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_cancelled.Push.Title" xml:space="preserve"><value>Your order was cancelled</value></data>
+  <data name="order_cancelled.Push.Body" xml:space="preserve"><value>Order #{number} ({service}) was cancelled. You get the full payment back.</value></data>
 </root>

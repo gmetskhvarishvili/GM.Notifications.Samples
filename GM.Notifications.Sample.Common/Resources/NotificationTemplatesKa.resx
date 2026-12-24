@@ -32,4 +32,28 @@
   <data name="security_alert.Email.Body" xml:space="preserve"><value>თქვენს ანგარიშზე დაფიქსირდა მოვლენა: {alertType}. თუ ეს თქვენ არ ყოფილხართ, დაგვიკავშირდით.</value></data>
   <data name="payment_receipt.Email.Subject" xml:space="preserve"><value>გადახდის ქვითარი #{receiptId}</value></data>
   <data name="payment_receipt.Email.Body" xml:space="preserve"><value>მივიღეთ თქვენი გადახდა: {amount} {currency}. ქვითარი #{receiptId}.</value></data>
+  <data name="job_new.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_new.Push.Title" xml:space="preserve"><value>ახალი შეკვეთა</value></data>
+  <data name="job_new.Push.Body" xml:space="preserve"><value>{service}, შეკვეთა #{number}. მიიღეთ ან უარყავით.</value></data>
+  <data name="job_cancelled.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_cancelled.Push.Title" xml:space="preserve"><value>შეკვეთა გაუქმდა</value></data>
+  <data name="job_cancelled.Push.Body" xml:space="preserve"><value>შეკვეთა #{number} ({service}) გაუქმდა.</value></data>
+  <data name="order_accepted.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_accepted.Push.Title" xml:space="preserve"><value>თქვენი შეკვეთა მიღებულია</value></data>
+  <data name="order_accepted.Push.Body" xml:space="preserve"><value>სპეციალისტმა მიიღო შეკვეთა #{number} ({service}).</value></data>
+  <data name="order_declined.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_declined.Push.Title" xml:space="preserve"><value>სპეციალისტი ვერ მოვა</value></data>
+  <data name="order_declined.Push.Body" xml:space="preserve"><value>სპეციალისტმა უარყო შეკვეთა #{number} ({service}). თანხა სრულად დაგიბრუნდებათ.</value></data>
+  <data name="order_on_the_way.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_on_the_way.Push.Title" xml:space="preserve"><value>სპეციალისტი გზაშია</value></data>
+  <data name="order_on_the_way.Push.Body" xml:space="preserve"><value>სპეციალისტი გამოვიდა თქვენი შეკვეთისთვის #{number} ({service}).</value></data>
+  <data name="order_started.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_started.Push.Title" xml:space="preserve"><value>სამუშაო დაიწყო</value></data>
+  <data name="order_started.Push.Body" xml:space="preserve"><value>სპეციალისტმა დაიწყო შეკვეთა #{number} ({service}).</value></data>
+  <data name="order_finished.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_finished.Push.Title" xml:space="preserve"><value>სამუშაო დასრულდა</value></data>
+  <data name="order_finished.Push.Body" xml:space="preserve"><value>ნახეთ შეკვეთის #{number} ({service}) ფოტოები და დაადასტურეთ ან შეგვატყობინეთ პრობლემა.</value></data>
+  <data name="order_cancelled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_cancelled.Push.Title" xml:space="preserve"><value>თქვენი შეკვეთა გაუქმდა</value></data>
+  <data name="order_cancelled.Push.Body" xml:space="preserve"><value>შეკვეთა #{number} ({service}) გაუქმდა. თანხა სრულად დაგიბრუნდებათ.</value></data>
 </root>

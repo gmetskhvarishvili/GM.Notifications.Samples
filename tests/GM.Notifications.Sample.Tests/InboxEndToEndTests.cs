@@ -17,6 +17,7 @@ namespace GM.Notifications.Sample.Tests;
 public sealed class InboxEndToEndTests : IAsyncLifetime
 {
     private static readonly Uri Inbox = new("/api/v1/notifications/inbox", UriKind.Relative);
+    private static readonly Uri UnreadCount = new("/api/v1/notifications/inbox/unread-count", UriKind.Relative);
     private static readonly Uri ReadAll = new("/api/v1/notifications/inbox/read", UriKind.Relative);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -46,10 +47,12 @@ public sealed class InboxEndToEndTests : IAsyncLifetime
         using var client = _factory.CreateClient();
 
         using var list = await client.GetAsync(Inbox);
+        using var unread = await client.GetAsync(UnreadCount);
         using var read = await client.PutAsync(Read(Guid.NewGuid()), null);
         using var readAll = await client.PutAsync(ReadAll, null);
 
         Assert.Equal(HttpStatusCode.Unauthorized, list.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, unread.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, read.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, readAll.StatusCode);
     }
@@ -145,11 +148,46 @@ public sealed class InboxEndToEndTests : IAsyncLifetime
         Assert.Null((await RowsAsync(other)).Single().ReadAtUtc);
     }
 
+    [Fact]
+    public async Task UnreadCount_CountsEachOfTheUsersNotificationsOnce_UntilItIsRead()
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var correlationId = Guid.NewGuid().ToString();
+        await StoreAsync(Push(userId, "one"), Push(userId, "same", correlationId), Push(userId, "same", correlationId),
+            Push(Guid.NewGuid(), "someone else's"));
+        using var client = _factory.CreateClient().As(userId);
+
+        Assert.Equal(2, await UnreadAsync(client));
+        using var read = await client.PutAsync(Read((await ListAsync(client)).Single(i => i.Title == "same").Id), null);
+        Assert.Equal(1, await UnreadAsync(client));
+        using var readAll = await client.PutAsync(ReadAll, null);
+        Assert.Equal(0, await UnreadAsync(client));
+    }
+
+    [Theory]
+    [InlineData("""{"category":"order_updates","url":"app://orders/7"}""", "app://orders/7")]
+    [InlineData("""{"category":"reminders"}""", null)]
+    [InlineData("not json", null)]
+    [InlineData(null, null)]
+    public async Task AnItem_CarriesTheLinkOfItsPush(string? data, string? url)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        await StoreAsync(Push(userId, "one", data: data));
+        using var client = _factory.CreateClient().As(userId);
+
+        Assert.Equal(url, Assert.Single(await ListAsync(client)).Url);
+    }
+
+    private static async Task<int> UnreadAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<Unread>(UnreadCount, Json))!.Count;
+
     private static Uri Read(Guid id) => new($"{Inbox}/{id}/read", UriKind.Relative);
 
-    private static PushNotification Push(Guid userId, string title, string? correlationId = null)
+    private static PushNotification Push(Guid userId, string title, string? correlationId = null, string? data = null)
     {
-        var push = PushNotification.Create($"ExponentPushToken[{Guid.NewGuid():N}]", title, "body", 3, null, null, correlationId, userId);
+        var push = PushNotification.Create($"ExponentPushToken[{Guid.NewGuid():N}]", title, "body", 3, data, null, correlationId, userId);
         push.SetOrigin("reminders", "appointment_reminder");
         push.MarkPermanentlyFailed("test", DateTime.UtcNow);
         return push;
@@ -172,5 +210,7 @@ public sealed class InboxEndToEndTests : IAsyncLifetime
             .PushNotificationRepository.FindAsync(p => p.UserId == userId, true);
     }
 
-    private sealed record Item(Guid Id, string Title, string Body, string? Category, DateTime CreatedAtUtc, DateTime? ReadAtUtc);
+    private sealed record Item(Guid Id, string Title, string Body, string? Category, string? Url, DateTime CreatedAtUtc, DateTime? ReadAtUtc);
+
+    private sealed record Unread(int Count);
 }
