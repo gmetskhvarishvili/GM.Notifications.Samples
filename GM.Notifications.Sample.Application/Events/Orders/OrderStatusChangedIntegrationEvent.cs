@@ -6,7 +6,7 @@ namespace GM.Notifications.Sample.Application.Events.Orders;
 /// <summary>
 /// Something happened to an order that one of its two people should hear about. RecipientUserId is that person; the
 /// envelope's UserId is who did it. RecipientRole is "customer" or "specialist". Status is one of "new", "accepted",
-/// "declined", "onTheWay", "started", "finished" and "cancelled".
+/// "declined", "onTheWay", "started", "finished", "cancelled", "approved", "autoApproved" and "reported".
 /// </summary>
 [MessageIdentity("order.status-changed")]
 public sealed record OrderStatusChangedIntegrationEvent(

@@ -56,4 +56,13 @@
   <data name="order_cancelled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
   <data name="order_cancelled.Push.Title" xml:space="preserve"><value>თქვენი შეკვეთა გაუქმდა</value></data>
   <data name="order_cancelled.Push.Body" xml:space="preserve"><value>შეკვეთა #{number} ({service}) გაუქმდა. თანხა სრულად დაგიბრუნდებათ.</value></data>
+  <data name="job_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_approved.Push.Title" xml:space="preserve"><value>თქვენი სამუშაო დადასტურდა</value></data>
+  <data name="job_approved.Push.Body" xml:space="preserve"><value>მომხმარებელმა დაადასტურა შეკვეთა #{number} ({service}).</value></data>
+  <data name="job_auto_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_auto_approved.Push.Title" xml:space="preserve"><value>თქვენი სამუშაო დადასტურდა</value></data>
+  <data name="job_auto_approved.Push.Body" xml:space="preserve"><value>მომხმარებელმა დროულად არ უპასუხა, ამიტომ შეკვეთა #{number} ({service}) ავტომატურად დადასტურდა.</value></data>
+  <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_reported.Push.Title" xml:space="preserve"><value>მომხმარებელმა პრობლემა შეგვატყობინა</value></data>
+  <data name="job_reported.Push.Body" xml:space="preserve"><value>შეკვეთასთან #{number} ({service}) დაკავშირებით პრობლემაა. Helpio განიხილავს.</value></data>
 </root>

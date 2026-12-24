@@ -56,4 +56,13 @@
   <data name="order_cancelled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
   <data name="order_cancelled.Push.Title" xml:space="preserve"><value>Ваш заказ отменён</value></data>
   <data name="order_cancelled.Push.Body" xml:space="preserve"><value>Заказ №{number} ({service}) отменён. Мы вернём всю сумму.</value></data>
+  <data name="job_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_approved.Push.Title" xml:space="preserve"><value>Ваша работа одобрена</value></data>
+  <data name="job_approved.Push.Body" xml:space="preserve"><value>Клиент одобрил заказ №{number} ({service}).</value></data>
+  <data name="job_auto_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_auto_approved.Push.Title" xml:space="preserve"><value>Ваша работа одобрена</value></data>
+  <data name="job_auto_approved.Push.Body" xml:space="preserve"><value>Клиент не ответил вовремя, поэтому заказ №{number} ({service}) одобрен автоматически.</value></data>
+  <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_reported.Push.Title" xml:space="preserve"><value>Клиент сообщил о проблеме</value></data>
+  <data name="job_reported.Push.Body" xml:space="preserve"><value>Есть проблема с заказом №{number} ({service}). Helpio разберётся.</value></data>
 </root>

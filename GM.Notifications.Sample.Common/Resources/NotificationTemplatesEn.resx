@@ -56,4 +56,13 @@
   <data name="order_cancelled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
   <data name="order_cancelled.Push.Title" xml:space="preserve"><value>Your order was cancelled</value></data>
   <data name="order_cancelled.Push.Body" xml:space="preserve"><value>Order #{number} ({service}) was cancelled. You get the full payment back.</value></data>
+  <data name="job_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_approved.Push.Title" xml:space="preserve"><value>Your work is approved</value></data>
+  <data name="job_approved.Push.Body" xml:space="preserve"><value>The customer approved order #{number} ({service}).</value></data>
+  <data name="job_auto_approved.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_auto_approved.Push.Title" xml:space="preserve"><value>Your work is approved</value></data>
+  <data name="job_auto_approved.Push.Body" xml:space="preserve"><value>The customer didn’t answer in time, so order #{number} ({service}) was approved automatically.</value></data>
+  <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_reported.Push.Title" xml:space="preserve"><value>The customer reported a problem</value></data>
+  <data name="job_reported.Push.Body" xml:space="preserve"><value>There is a problem with order #{number} ({service}). Helpio will look into it.</value></data>
 </root>
