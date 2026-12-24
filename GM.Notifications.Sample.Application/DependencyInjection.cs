@@ -46,6 +46,7 @@ public static class DependencyInjection
 
         services.AddScoped<INotificationRecipientStore, RecipientStore>();
         services.AddScoped<INotificationWriter, NotificationWriter>();
+        services.AddScoped<InboxOnlyNotifications>();
         services.AddSingleton<INotificationTemplateRenderer, ResxNotificationTemplateRenderer>();
         return services;
     }

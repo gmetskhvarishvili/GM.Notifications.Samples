@@ -1,6 +1,8 @@
 using GM.Mediator.Contracts;
 using GM.Notifications.Dispatching.Abstractions;
 using GM.Notifications.Dispatching.Models;
+using GM.Notifications.Domain.Enums;
+using GM.Notifications.Sample.Application.Notifications.Dispatch;
 using GM.Notifications.Sample.Domain.SeedWork;
 
 namespace GM.Notifications.Sample.Application.Notifications.Commands.Notify;
@@ -13,9 +15,17 @@ namespace GM.Notifications.Sample.Application.Notifications.Commands.Notify;
 /// Idempotent per correlation id: a request whose correlation id (an event id, for event-driven messages) and
 /// template were already dispatched does nothing, so a replayed event never sends the same message twice.
 /// </remarks>
-public sealed record DispatchNotificationCommand(NotificationRequest Request) : IRequest<DispatchResult>;
+public sealed record DispatchNotificationCommand(NotificationRequest Request) : IRequest<DispatchResult>
+{
+    /// <summary>
+    /// Whether the user finds it in the app's list even when no push goes out: they turned pushes off, or have no phone
+    /// that takes them. Needs a push template, whose texts the list shows.
+    /// </summary>
+    public bool AlwaysInInbox { get; init; }
+}
 
-public sealed class DispatchNotificationCommandHandler(INotificationDispatcher dispatcher, IUnitOfWork unitOfWork)
+public sealed class DispatchNotificationCommandHandler(
+    INotificationDispatcher dispatcher, IUnitOfWork unitOfWork, InboxOnlyNotifications inboxOnly)
     : IRequestHandler<DispatchNotificationCommand, DispatchResult>
 {
     public async Task<DispatchResult> Handle(DispatchNotificationCommand request, CancellationToken cancellationToken)
@@ -29,6 +39,8 @@ public sealed class DispatchNotificationCommandHandler(INotificationDispatcher d
             ? request.Request with { CorrelationId = Guid.NewGuid().ToString() }
             : request.Request;
         var result = await dispatcher.NotifyAsync(notification, cancellationToken);
+        if (request.AlwaysInInbox && !result.Channels.Any(o => o is { Channel: NotificationChannel.Push, Status: ChannelOutcomeStatus.Queued }))
+            await inboxOnly.AddAsync(notification, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return result;
     }

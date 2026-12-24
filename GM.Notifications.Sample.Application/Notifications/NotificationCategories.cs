@@ -41,6 +41,23 @@ public static class NotificationTemplateKeys
     public const string OtpCode = "otp_code";
     public const string SecurityAlert = "security_alert";
     public const string PaymentReceipt = "payment_receipt";
+
+    /// <summary>
+    /// The template that tells an order's customer or specialist (RecipientRole) about its new status, both as
+    /// OrderStatusChangedIntegrationEvent names them; null when there is nothing to tell.
+    /// </summary>
+    public static string? ForOrder(string recipientRole, string status) => (recipientRole, status) switch
+    {
+        ("specialist", "new") => "job_new",
+        ("specialist", "cancelled") => "job_cancelled",
+        ("customer", "accepted") => "order_accepted",
+        ("customer", "declined") => "order_declined",
+        ("customer", "onTheWay") => "order_on_the_way",
+        ("customer", "started") => "order_started",
+        ("customer", "finished") => "order_finished",
+        ("customer", "cancelled") => "order_cancelled",
+        _ => null,
+    };
 }
 
 /// <summary>The wire names of the user-facing channels in the preferences API.</summary>

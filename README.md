@@ -104,6 +104,7 @@ header. The token is checked with Identity's introspection endpoint (`IdentityAp
 | `PUT` | `/api/v1/notifications/devices` | Register or refresh this install: `{ "deviceId", "platform", "pushToken", "osPermission", "appVersion" }`. |
 | `DELETE` | `/api/v1/notifications/devices/{deviceId}` | Logout on this install. Always 204. |
 | `GET` | `/api/v1/notifications/inbox?currentPage&pageSize` | The user's push notifications, newest first, each once however many devices it went to. Paging is in `X-Pagination`; `readAtUtc` is null while unread. |
+| `GET` | `/api/v1/notifications/inbox/unread-count` | `{ count }`: how many are unread. |
 | `PUT` | `/api/v1/notifications/inbox/{id}/read` | Mark one read. 404 when it isn't the user's. |
 | `PUT` | `/api/v1/notifications/inbox/read` | Mark all read. |
 | `POST` | `/api/v1/notifications/notify` | **Development only.** Run a notification through the dispatcher: `{ "userId", "category", "templateKey", "data" }`. |

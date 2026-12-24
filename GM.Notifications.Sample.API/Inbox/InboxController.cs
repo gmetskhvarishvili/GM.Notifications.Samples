@@ -3,6 +3,7 @@ using GM.API.Controllers;
 using GM.Notifications.Sample.API.Authorization;
 using GM.Notifications.Sample.Application.Pushes.Commands.MarkPushesRead;
 using GM.Notifications.Sample.Application.Pushes.Queries.GetInbox;
+using GM.Notifications.Sample.Application.Pushes.Queries.GetUnreadCount;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,6 +36,18 @@ public sealed class InboxController : BaseController
         AddPaginationHeader(result.TotalCount, result.PageSize, result.Page,
             (result.TotalCount + result.PageSize - 1) / result.PageSize);
         return Ok(result.Items);
+    }
+
+    /// <summary>
+    /// How many of the user's notifications are unread, for the mark on the app's bell
+    /// </summary>
+    [HttpGet("unread-count", Name = nameof(GetUnreadCount))]
+    [ProducesResponseType(typeof(UnreadCountDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetUnreadCount(CancellationToken cancellationToken)
+    {
+        if (User.GetUserId() is not { } userId) return Unauthorized();
+        return Ok(await Mediator.Send(new GetUnreadCountQuery(userId), cancellationToken));
     }
 
     /// <summary>

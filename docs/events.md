@@ -22,7 +22,7 @@ from the incoming message-type header. Never change it when moving or renaming t
 
 ## Catalog
 
-All are bound on the `gm.events` topic exchange by `ConsumerTopology` in
+All but the order event are bound on the `gm.events` topic exchange by `ConsumerTopology` in
 `GM.Notifications.Sample.Consumer.Worker/appsettings.json`. Messages the consumer still fails after
 Wolverine's retries go to the dead-letter queue `gm.notifications.dead-letter`.
 
@@ -40,6 +40,7 @@ channel and address the event names.
 | `UserContactChangedIntegrationEvent` (`user.contact-changed`) | `gm.notifications.user-contact-changed` | **Not published yet** | `Email`, `Phone` | Updates email and phone with their verification state; a change older than the stored one is ignored. |
 | `UserLanguageChangedIntegrationEvent` (`user.language.changed`) | `gm.notifications.user-language-changed` | Identity: `PATCH /me/preferences`, only when the language actually changes | (none) | Sets the language (`ka`, `ru`, `en`; anything else is ignored). |
 | `SessionRevokedIntegrationEvent` (`user.session-revoked`) | `gm.notifications.session-revoked` | **Not published yet** | (none) | Deletes the device with that `DeviceId`, so it gets no more pushes. Identity's sessions don't record a device id today, so Identity needs that first. |
+| `OrderStatusChangedIntegrationEvent` (`order.status-changed`) | `gm.notifications.order-status-changed`, on the fanout exchange `helpio.orders.notifications` | Helpio Orders: paying for an order, each step of the specialist, and cancelling a paid order | (none) | Tells `RecipientUserId` in the `order_updates` category, with the template for `RecipientRole` and `Status` (`NotificationTemplateKeys.ForOrder`): a push, and always an entry in the list in the app (`AlwaysInInbox`), even with pushes off or no phone. These have no email texts, so no email goes out. |
 
 Not consumed: `user.password.reset.requested`. The reset code should reach the user through OTP's
 `otp.generated` like every other code; having OTP issue it is a follow-up on the OTP and Identity side.
@@ -55,7 +56,6 @@ they exist, each gets an inbox handler that sends `DispatchNotificationCommand` 
 
 | Event | Category | Template |
 |---|---|---|
-| `order.status.changed` | `order_updates` | `order_shipped` (one per status) |
 | `reminder.due` | `reminders` | `appointment_reminder` |
 | `campaign.published` | `promotions` | `promotion` |
 
