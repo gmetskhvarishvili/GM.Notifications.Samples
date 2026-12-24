@@ -50,6 +50,9 @@ public static class NotificationTemplateKeys
     {
         ("specialist", "new") => "job_new",
         ("specialist", "cancelled") => "job_cancelled",
+        ("specialist", "approved") => "job_approved",
+        ("specialist", "autoApproved") => "job_auto_approved",
+        ("specialist", "reported") => "job_reported",
         ("customer", "accepted") => "order_accepted",
         ("customer", "declined") => "order_declined",
         ("customer", "onTheWay") => "order_on_the_way",
