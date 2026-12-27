@@ -5,6 +5,7 @@ using GM.Notifications.Domain.Enums;
 using GM.Notifications.Domain.Preferences;
 using GM.Notifications.Sample.Application.Events.Orders;
 using GM.Notifications.Sample.Application.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Support;
 using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Domain.SeedWork;
 using GM.Notifications.Sample.Persistence.Context;
@@ -278,6 +279,30 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
             new OrderStatusChangedIntegrationEvent(Guid.NewGuid(), 7, userId, "customer", "teleported", null));
         await WithUnitOfWorkAsync(async unitOfWork =>
             Assert.False(await unitOfWork.PushNotificationRepository.ExistsAsync(p => p.UserId == userId)));
+    }
+
+    [Theory]
+    [InlineData("answered")]
+    [InlineData("closed")]
+    public async Task SupportTicketUpdated_IsInTheListOnce_AndLinksToTheTicket(string status)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var ticketId = Guid.NewGuid();
+        await UseLanguageAsync(userId, "en");
+
+        await TwiceAsync<SupportTicketUpdatedIntegrationEvent, SupportTicketUpdatedInboxHandler>(
+            new SupportTicketUpdatedIntegrationEvent(ticketId, 1007, userId, "customer", status) { UserId = Guid.NewGuid() });
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var entry = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+            Assert.Equal("support", entry.Category);
+            Assert.NotEmpty(entry.Title);
+            Assert.Contains("#1007", entry.Body, StringComparison.Ordinal);
+            Assert.DoesNotContain("{", entry.Body, StringComparison.Ordinal);
+            Assert.Contains($"support/{ticketId}", entry.Data!, StringComparison.Ordinal);
+        });
     }
 
     private Task UseLanguageAsync(Guid userId, string language) =>

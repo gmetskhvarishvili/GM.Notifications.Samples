@@ -65,4 +65,10 @@
   <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reported.Push.Title" xml:space="preserve"><value>მომხმარებელმა პრობლემა შეგვატყობინა</value></data>
   <data name="job_reported.Push.Body" xml:space="preserve"><value>შეკვეთასთან #{number} ({service}) დაკავშირებით პრობლემაა. Helpio განიხილავს.</value></data>
+  <data name="support_answered.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
+  <data name="support_answered.Push.Title" xml:space="preserve"><value>მხარდაჭერის გუნდმა გიპასუხათ</value></data>
+  <data name="support_answered.Push.Body" xml:space="preserve"><value>მიმართვაში #{number} ახალი პასუხია.</value></data>
+  <data name="support_closed.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
+  <data name="support_closed.Push.Title" xml:space="preserve"><value>თქვენი მიმართვა დაიხურა</value></data>
+  <data name="support_closed.Push.Body" xml:space="preserve"><value>მიმართვა #{number} დაიხურა. თუ პრობლემა ისევ გაქვთ, მოგვწერეთ იმავე მიმართვაში 7 დღის განმავლობაში.</value></data>
 </root>

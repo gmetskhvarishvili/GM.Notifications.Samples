@@ -65,4 +65,10 @@
   <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reported.Push.Title" xml:space="preserve"><value>Клиент сообщил о проблеме</value></data>
   <data name="job_reported.Push.Body" xml:space="preserve"><value>Есть проблема с заказом №{number} ({service}). Helpio разберётся.</value></data>
+  <data name="support_answered.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
+  <data name="support_answered.Push.Title" xml:space="preserve"><value>Поддержка ответила вам</value></data>
+  <data name="support_answered.Push.Body" xml:space="preserve"><value>В обращении №{number} новый ответ.</value></data>
+  <data name="support_closed.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
+  <data name="support_closed.Push.Title" xml:space="preserve"><value>Ваше обращение закрыто</value></data>
+  <data name="support_closed.Push.Body" xml:space="preserve"><value>Обращение №{number} закрыто. Если проблема осталась, напишите в нём в течение 7 дней.</value></data>
 </root>
