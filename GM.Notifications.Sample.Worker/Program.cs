@@ -6,6 +6,7 @@ using GM.Notifications.Sample.Persistence.Context;
 using GM.Notifications.Sample.Domain.BoundedContext.MessagingBoundedContext.InboxMessageAggregate;
 using GM.Notifications.Sample.Application.Events.Orders;
 using GM.Notifications.Sample.Application.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Support;
 using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Worker.InboxHandlers;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ builder.Services.AddGMInboxHandler<UserContactChangedIntegrationEvent, UserConta
 builder.Services.AddGMInboxHandler<UserLanguageChangedIntegrationEvent, UserLanguageChangedInboxHandler>();
 builder.Services.AddGMInboxHandler<SessionRevokedIntegrationEvent, SessionRevokedInboxHandler>();
 builder.Services.AddGMInboxHandler<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>();
+builder.Services.AddGMInboxHandler<SupportTicketUpdatedIntegrationEvent, SupportTicketUpdatedInboxHandler>();
 
 var app = builder.Build();
 

@@ -13,6 +13,9 @@ public static class NotificationCategories
     public const string Reminders = "reminders";
     public const string Promotions = "promotions";
 
+    /// <summary>Answers to the user's support tickets.</summary>
+    public const string Support = "support";
+
     /// <summary>
     /// Mandatory account messages (welcome, confirmations, one-time codes, password reset, security alerts, payment
     /// receipts): they bypass preferences, go by email unless the event names a channel, and are never a toggle.
@@ -26,6 +29,7 @@ public static class NotificationCategories
             .AddCategory(OrderUpdates, NotificationChannel.Push, NotificationChannel.Email)
             .AddCategory(Reminders, NotificationChannel.Push)
             .AddOptInCategory(Promotions)
+            .AddCategory(Support, NotificationChannel.Push)
             .AddMandatoryCategory(Account);
     }
 }
@@ -59,6 +63,14 @@ public static class NotificationTemplateKeys
         ("customer", "started") => "order_started",
         ("customer", "finished") => "order_finished",
         ("customer", "cancelled") => "order_cancelled",
+        _ => null,
+    };
+
+    /// <summary>The template for a support ticket's new status, as SupportTicketUpdatedIntegrationEvent names it; null when unknown.</summary>
+    public static string? ForSupport(string status) => status switch
+    {
+        "answered" => "support_answered",
+        "closed" => "support_closed",
         _ => null,
     };
 }
