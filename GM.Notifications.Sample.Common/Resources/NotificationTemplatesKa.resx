@@ -65,6 +65,24 @@
   <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reported.Push.Title" xml:space="preserve"><value>მომხმარებელმა პრობლემა შეგვატყობინა</value></data>
   <data name="job_reported.Push.Body" xml:space="preserve"><value>შეკვეთასთან #{number} ({service}) დაკავშირებით პრობლემაა. Helpio განიხილავს.</value></data>
+  <data name="order_change_proposed.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_proposed.Push.Title" xml:space="preserve"><value>სამუშაო განსხვავდება შეკვეთისგან</value></data>
+  <data name="order_change_proposed.Push.Body" xml:space="preserve"><value>სპეციალისტის თქმით, შეკვეთა #{number} ({service}) განსხვავებულია. ნახეთ ახალი ფასი და უპასუხეთ 15 წუთში.</value></data>
+  <data name="order_change_withdrawn.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_withdrawn.Push.Title" xml:space="preserve"><value>ცვლილება გაუქმდა</value></data>
+  <data name="order_change_withdrawn.Push.Body" xml:space="preserve"><value>შეკვეთა #{number} ({service}) რჩება ისეთი, როგორიც შეუკვეთეთ.</value></data>
+  <data name="order_cancelled_after_change.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_cancelled_after_change.Push.Title" xml:space="preserve"><value>თქვენი შეკვეთა გაუქმდა</value></data>
+  <data name="order_cancelled_after_change.Push.Body" xml:space="preserve"><value>სპეციალისტმა გააუქმა შეკვეთა #{number} ({service}), რადგან სამუშაო განსხვავებული იყო. თანხა დაგიბრუნდებათ, გამოძახების საფასურის გარდა.</value></data>
+  <data name="job_change_accepted.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_accepted.Push.Title" xml:space="preserve"><value>მომხმარებელი ცვლილებას დათანხმდა</value></data>
+  <data name="job_change_accepted.Push.Body" xml:space="preserve"><value>შეკვეთა #{number} ({service}) განახლდა. შეგიძლიათ გააგრძელოთ მუშაობა.</value></data>
+  <data name="job_change_declined.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_declined.Push.Title" xml:space="preserve"><value>მომხმარებელმა ცვლილება უარყო</value></data>
+  <data name="job_change_declined.Push.Body" xml:space="preserve"><value>შეასრულეთ შეკვეთა #{number} ({service}) თავდაპირველი სახით. თუ ჯერ არ დაგიწყიათ, შეგიძლიათ გააუქმოთ კიდეც.</value></data>
+  <data name="job_change_expired.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_expired.Push.Title" xml:space="preserve"><value>მომხმარებელმა არ გიპასუხათ</value></data>
+  <data name="job_change_expired.Push.Body" xml:space="preserve"><value>შეასრულეთ შეკვეთა #{number} ({service}) თავდაპირველი სახით. თუ ჯერ არ დაგიწყიათ, შეგიძლიათ გააუქმოთ კიდეც.</value></data>
   <data name="support_answered.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_answered.Push.Title" xml:space="preserve"><value>მხარდაჭერის გუნდმა გიპასუხათ</value></data>
   <data name="support_answered.Push.Body" xml:space="preserve"><value>მიმართვაში #{number} ახალი პასუხია.</value></data>

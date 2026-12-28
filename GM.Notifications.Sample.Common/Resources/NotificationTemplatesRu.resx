@@ -65,6 +65,24 @@
   <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reported.Push.Title" xml:space="preserve"><value>Клиент сообщил о проблеме</value></data>
   <data name="job_reported.Push.Body" xml:space="preserve"><value>Есть проблема с заказом №{number} ({service}). Helpio разберётся.</value></data>
+  <data name="order_change_proposed.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_proposed.Push.Title" xml:space="preserve"><value>Работа отличается от заказа</value></data>
+  <data name="order_change_proposed.Push.Body" xml:space="preserve"><value>Специалист считает, что заказ №{number} ({service}) отличается. Посмотрите новую цену и ответьте в течение 15 минут.</value></data>
+  <data name="order_change_withdrawn.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_withdrawn.Push.Title" xml:space="preserve"><value>Изменение отозвано</value></data>
+  <data name="order_change_withdrawn.Push.Body" xml:space="preserve"><value>Заказ №{number} ({service}) остаётся таким, как вы его оформили.</value></data>
+  <data name="order_cancelled_after_change.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_cancelled_after_change.Push.Title" xml:space="preserve"><value>Ваш заказ отменён</value></data>
+  <data name="order_cancelled_after_change.Push.Body" xml:space="preserve"><value>Специалист отменил заказ №{number} ({service}), потому что работа оказалась другой. Мы вернём оплату, кроме платы за выезд.</value></data>
+  <data name="job_change_accepted.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_accepted.Push.Title" xml:space="preserve"><value>Клиент согласился на изменение</value></data>
+  <data name="job_change_accepted.Push.Body" xml:space="preserve"><value>Заказ №{number} ({service}) обновлён. Можно продолжать работу.</value></data>
+  <data name="job_change_declined.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_declined.Push.Title" xml:space="preserve"><value>Клиент отклонил изменение</value></data>
+  <data name="job_change_declined.Push.Body" xml:space="preserve"><value>Выполните заказ №{number} ({service}) в исходном виде. Если вы ещё не начали, его можно и отменить.</value></data>
+  <data name="job_change_expired.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_expired.Push.Title" xml:space="preserve"><value>Клиент не ответил</value></data>
+  <data name="job_change_expired.Push.Body" xml:space="preserve"><value>Выполните заказ №{number} ({service}) в исходном виде. Если вы ещё не начали, его можно и отменить.</value></data>
   <data name="support_answered.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_answered.Push.Title" xml:space="preserve"><value>Поддержка ответила вам</value></data>
   <data name="support_answered.Push.Body" xml:space="preserve"><value>В обращении №{number} новый ответ.</value></data>

@@ -65,6 +65,24 @@
   <data name="job_reported.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reported.Push.Title" xml:space="preserve"><value>The customer reported a problem</value></data>
   <data name="job_reported.Push.Body" xml:space="preserve"><value>There is a problem with order #{number} ({service}). Helpio will look into it.</value></data>
+  <data name="order_change_proposed.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_proposed.Push.Title" xml:space="preserve"><value>The job is different from your order</value></data>
+  <data name="order_change_proposed.Push.Body" xml:space="preserve"><value>The specialist found order #{number} ({service}) different. See the new price and answer within 15 minutes.</value></data>
+  <data name="order_change_withdrawn.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_change_withdrawn.Push.Title" xml:space="preserve"><value>The change was taken back</value></data>
+  <data name="order_change_withdrawn.Push.Body" xml:space="preserve"><value>Order #{number} ({service}) stays as you ordered it.</value></data>
+  <data name="order_cancelled_after_change.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_cancelled_after_change.Push.Title" xml:space="preserve"><value>Your order was cancelled</value></data>
+  <data name="order_cancelled_after_change.Push.Body" xml:space="preserve"><value>The specialist cancelled order #{number} ({service}), because the job was different. You get the payment back, except the call-out fee.</value></data>
+  <data name="job_change_accepted.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_accepted.Push.Title" xml:space="preserve"><value>The customer agreed to the change</value></data>
+  <data name="job_change_accepted.Push.Body" xml:space="preserve"><value>Order #{number} ({service}) is updated. You can go on with the work.</value></data>
+  <data name="job_change_declined.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_declined.Push.Title" xml:space="preserve"><value>The customer declined the change</value></data>
+  <data name="job_change_declined.Push.Body" xml:space="preserve"><value>Do order #{number} ({service}) as it was ordered. If you haven’t started, you can also cancel it.</value></data>
+  <data name="job_change_expired.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_change_expired.Push.Title" xml:space="preserve"><value>The customer didn’t answer</value></data>
+  <data name="job_change_expired.Push.Body" xml:space="preserve"><value>Do order #{number} ({service}) as it was ordered. If you haven’t started, you can also cancel it.</value></data>
   <data name="support_answered.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_answered.Push.Title" xml:space="preserve"><value>Support answered you</value></data>
   <data name="support_answered.Push.Body" xml:space="preserve"><value>There is a new answer in ticket #{number}.</value></data>
