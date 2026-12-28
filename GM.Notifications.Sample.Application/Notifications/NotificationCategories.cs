@@ -57,12 +57,18 @@ public static class NotificationTemplateKeys
         ("specialist", "approved") => "job_approved",
         ("specialist", "autoApproved") => "job_auto_approved",
         ("specialist", "reported") => "job_reported",
+        ("specialist", "changeAccepted") => "job_change_accepted",
+        ("specialist", "changeDeclined") => "job_change_declined",
+        ("specialist", "changeExpired") => "job_change_expired",
         ("customer", "accepted") => "order_accepted",
         ("customer", "declined") => "order_declined",
         ("customer", "onTheWay") => "order_on_the_way",
         ("customer", "started") => "order_started",
         ("customer", "finished") => "order_finished",
         ("customer", "cancelled") => "order_cancelled",
+        ("customer", "cancelledAfterChange") => "order_cancelled_after_change",
+        ("customer", "changeProposed") => "order_change_proposed",
+        ("customer", "changeWithdrawn") => "order_change_withdrawn",
         _ => null,
     };
 

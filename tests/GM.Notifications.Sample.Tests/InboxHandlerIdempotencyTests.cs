@@ -216,12 +216,18 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
     [InlineData("specialist", "approved", "jobs")]
     [InlineData("specialist", "autoApproved", "jobs")]
     [InlineData("specialist", "reported", "jobs")]
+    [InlineData("specialist", "changeAccepted", "jobs")]
+    [InlineData("specialist", "changeDeclined", "jobs")]
+    [InlineData("specialist", "changeExpired", "jobs")]
     [InlineData("customer", "accepted", "orders")]
     [InlineData("customer", "declined", "orders")]
     [InlineData("customer", "onTheWay", "orders")]
     [InlineData("customer", "started", "orders")]
     [InlineData("customer", "finished", "orders")]
     [InlineData("customer", "cancelled", "orders")]
+    [InlineData("customer", "cancelledAfterChange", "orders")]
+    [InlineData("customer", "changeProposed", "orders")]
+    [InlineData("customer", "changeWithdrawn", "orders")]
     public async Task OrderStatusChanged_IsInTheListOnce_EvenWithoutAPhone(string role, string status, string page)
     {
         if (!_infraReady) return;
