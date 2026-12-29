@@ -124,7 +124,7 @@ which the PushWorker checks 15 minutes after sending) deletes the device.
 | `Preferences:MarketingConsentType` | Worker | no: the consent type in `user.registered` that means marketing |
 | `WhatsAppTemplates:{template}:Name` / `:Parameters` | API, Worker | no |
 | `Push:AccessToken` | PushWorker | **yes**, if Expo's enhanced push security is on |
-| `Email:Username`, `Email:Password` | EmailWorker | **yes** |
+| `Email:Username`, `Email:Password` | EmailWorker | **yes**: `appsecrets.json` next to the project (git-ignored) or environment variables |
 | `Sms:Provider` | SmsWorker | no: `Logging` (the default, logs instead of sending) or `Custom` (register your own `ISmsSenderService`) |
 | `WhatsApp:Provider`, `WhatsApp:ApiUrl` | WhatsAppWorker | no: `Logging` (default), `CloudApi` or `Custom` |
 | `WhatsApp:ApiToken` | WhatsAppWorker | **yes** |
@@ -176,7 +176,9 @@ Persistence and Infrastructure implement outward concerns; the API and workers a
    ```
    Configure the channel first — e.g. the `Email` section (`SmtpHost`, `Username`, `Password`, …)
    in the EmailWorker's `appsettings.json`. The provided values are **local/example placeholders**;
-   supply your own via user secrets or environment variables.
+   put your own user name and password in an `appsecrets.json` next to it, which git ignores:
+   `{ "Email": { "Username": "…", "Password": "…", "FromAddress": "…" } }`. Gmail wants an
+   [app password](https://myaccount.google.com/apppasswords), not the account's own.
 
 ## Testing
 

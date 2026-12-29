@@ -5,6 +5,7 @@ using GM.Notifications.Sample.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
 var builder = Host.CreateApplicationBuilder(args);
+builder.Configuration.AddSecretsFile();
 
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
