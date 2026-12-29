@@ -14,6 +14,9 @@ namespace GM.Notifications.Sample.Worker.InboxHandlers;
 public sealed class OrderStatusChangedInboxHandler(IMediator mediator, ILogger<OrderStatusChangedInboxHandler> logger)
     : IInboxHandler<OrderStatusChangedIntegrationEvent>
 {
+    /// <summary>Everybody's appointments are in Georgia, whatever their phone's time zone is.</summary>
+    private static readonly TimeZoneInfo Georgia = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tbilisi");
+
     public async Task HandleAsync(OrderStatusChangedIntegrationEvent integrationEvent, CancellationToken cancellationToken)
     {
         if (NotificationTemplateKeys.ForOrder(integrationEvent.RecipientRole, integrationEvent.Status) is not { } templateKey)
@@ -25,15 +28,20 @@ public sealed class OrderStatusChangedInboxHandler(IMediator mediator, ILogger<O
         }
 
         await mediator.Send(new DispatchNotificationCommand(
-            new NotificationRequest(integrationEvent.RecipientUserId, NotificationCategories.OrderUpdates, templateKey)
+            new NotificationRequest(integrationEvent.RecipientUserId, NotificationTemplateKeys.CategoryOfOrder(integrationEvent.Status), templateKey)
             {
                 Data = new Dictionary<string, string>
                 {
                     ["orderId"] = integrationEvent.OrderId.ToString(),
                     ["number"] = integrationEvent.OrderNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["service"] = integrationEvent.ServiceName ?? string.Empty,
+                    ["time"] = TimeOf(integrationEvent.AppointmentAt),
                 },
                 CorrelationId = integrationEvent.EventId.ToString(),
             }) { AlwaysInInbox = true }, cancellationToken);
     }
+
+    private static string TimeOf(DateTime? appointmentAt) => appointmentAt is { } at
+        ? TimeZoneInfo.ConvertTimeFromUtc(at.ToUniversalTime(), Georgia).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+        : string.Empty;
 }

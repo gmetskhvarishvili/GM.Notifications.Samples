@@ -252,6 +252,31 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
         });
     }
 
+    [Theory]
+    [InlineData("customer", "orders")]
+    [InlineData("specialist", "jobs")]
+    public async Task OrderReminder_SaysTheTimeInGeorgia_AsAReminder(string role, string page)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var orderId = Guid.NewGuid();
+        await UseLanguageAsync(userId, "en");
+
+        await TwiceAsync<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>(
+            new OrderStatusChangedIntegrationEvent(orderId, 1048, userId, role, "reminder", "Cleaning")
+            {
+                AppointmentAt = new DateTime(2027, 1, 5, 21, 30, 0, DateTimeKind.Utc)
+            });
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var entry = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+            Assert.Equal("reminders", entry.Category);
+            Assert.Equal("Cleaning at 01:30, order #1048.", entry.Body);
+            Assert.Contains($"{page}/{orderId}", entry.Data!, StringComparison.Ordinal);
+        });
+    }
+
     [Fact]
     public async Task OrderStatusChanged_IsPushedToAPhoneThatTakesIt_WithoutASecondEntry()
     {

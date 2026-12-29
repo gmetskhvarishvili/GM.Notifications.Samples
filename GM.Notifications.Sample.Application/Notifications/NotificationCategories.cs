@@ -13,7 +13,7 @@ public static class NotificationCategories
     public const string Reminders = "reminders";
     public const string Promotions = "promotions";
 
-    /// <summary>Answers to the user's support tickets.</summary>
+    /// <summary>Answers to the user's support tickets, and messages staff write to them.</summary>
     public const string Support = "support";
 
     /// <summary>
@@ -46,6 +46,9 @@ public static class NotificationTemplateKeys
     public const string SecurityAlert = "security_alert";
     public const string PaymentReceipt = "payment_receipt";
 
+    /// <summary>Staff's own words to a user, the same in every language.</summary>
+    public const string StaffMessage = "staff_message";
+
     /// <summary>
     /// The template that tells an order's customer or specialist (RecipientRole) about its new status, both as
     /// OrderStatusChangedIntegrationEvent names them; null when there is nothing to tell.
@@ -60,6 +63,8 @@ public static class NotificationTemplateKeys
         ("specialist", "changeAccepted") => "job_change_accepted",
         ("specialist", "changeDeclined") => "job_change_declined",
         ("specialist", "changeExpired") => "job_change_expired",
+        ("specialist", "reminder") => "job_reminder",
+        ("customer", "reminder") => "order_reminder",
         ("customer", "accepted") => "order_accepted",
         ("customer", "declined") => "order_declined",
         ("customer", "onTheWay") => "order_on_the_way",
@@ -71,6 +76,10 @@ public static class NotificationTemplateKeys
         ("customer", "changeWithdrawn") => "order_change_withdrawn",
         _ => null,
     };
+
+    /// <summary>The category of such a notice, which people turn on and off: reminders have their own.</summary>
+    public static string CategoryOfOrder(string status) =>
+        status == "reminder" ? NotificationCategories.Reminders : NotificationCategories.OrderUpdates;
 
     /// <summary>The template for a support ticket's new status, as SupportTicketUpdatedIntegrationEvent names it; null when unknown.</summary>
     public static string? ForSupport(string status) => status switch
