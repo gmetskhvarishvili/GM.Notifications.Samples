@@ -109,6 +109,12 @@
   <data name="support_closed.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_closed.Push.Title" xml:space="preserve"><value>Ваше обращение закрыто</value></data>
   <data name="support_closed.Push.Body" xml:space="preserve"><value>Обращение №{number} закрыто. Если проблема осталась, напишите в нём в течение 7 дней.</value></data>
+  <data name="specialist_application_approved.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_approved.Push.Title" xml:space="preserve"><value>Теперь вы специалист Helpio</value></data>
+  <data name="specialist_application_approved.Push.Body" xml:space="preserve"><value>Ваша заявка одобрена. Войдите в приложение Helpio для специалистов с этим аккаунтом, укажите рабочие часы и получайте заказы.</value></data>
+  <data name="specialist_application_rejected.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_rejected.Push.Title" xml:space="preserve"><value>Вашу заявку нужно исправить</value></data>
+  <data name="specialist_application_rejected.Push.Body" xml:space="preserve"><value>Посмотрите в приложении, что изменить, и отправьте её снова.</value></data>
   <data name="staff_message.Push.Title" xml:space="preserve"><value>{title}</value></data>
   <data name="staff_message.Push.Body" xml:space="preserve"><value>{text}</value></data>
 </root>
