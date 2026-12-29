@@ -9,7 +9,7 @@ using UserContact = GM.Notifications.Sample.Domain.BoundedContext.PreferenceBoun
 namespace GM.Notifications.Sample.Application.Contacts.Commands;
 
 // The commands the inbox handlers run to keep this service's copy of a user's contact details in step with Identity.
-// Each is safe to run twice: they upsert, and deletes tolerate rows that are already gone. Events can arrive out of
+// Each is safe to run twice: they upsert. Events can arrive out of
 // order, so a contact change older than the stored contact is ignored (last write wins on the event's time).
 
 /// <summary>A user registered: store their contact details, unverified, without overwriting newer data.</summary>
@@ -25,15 +25,11 @@ public sealed record ConfirmUserContactCommand(Guid UserId, int ConfirmationType
 
 public sealed record SetUserLanguageCommand(Guid UserId, string Language, DateTime OccurredAtUtc) : IRequest;
 
-/// <summary>Deletes everything this service holds about a user: preferences, contact, devices, skip records, notifications.</summary>
-public sealed record EraseUserDataCommand(Guid UserId) : IRequest;
-
 public sealed class ContactCommandHandlers(IUnitOfWork unitOfWork, TimeProvider time) :
     IRequestHandler<RegisterUserContactCommand>,
     IRequestHandler<SyncUserContactCommand>,
     IRequestHandler<ConfirmUserContactCommand>,
-    IRequestHandler<SetUserLanguageCommand>,
-    IRequestHandler<EraseUserDataCommand>
+    IRequestHandler<SetUserLanguageCommand>
 {
     public async Task Handle(RegisterUserContactCommand request, CancellationToken cancellationToken)
     {
@@ -96,21 +92,6 @@ public sealed class ContactCommandHandlers(IUnitOfWork unitOfWork, TimeProvider 
         if (!NotificationLanguages.IsSupported(request.Language)) return; // unsupported: keep the current language
         var (contact, _) = await GetOrCreateAsync(request.UserId, request.OccurredAtUtc, cancellationToken);
         contact.SetLanguage(request.Language, time.GetUtcNow().UtcDateTime);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task Handle(EraseUserDataCommand request, CancellationToken cancellationToken)
-    {
-        var id = request.UserId;
-        unitOfWork.NotificationPreferenceRepository.RemoveRange(await unitOfWork.NotificationPreferenceRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.UserContactRepository.RemoveRange(await unitOfWork.UserContactRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.UserDeviceRepository.RemoveRange(await unitOfWork.UserDeviceRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.SkippedNotificationRepository.RemoveRange(await unitOfWork.SkippedNotificationRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        // The notification rows hold the user's addresses and message bodies (one-time codes included): hard-delete them.
-        unitOfWork.EmailNotificationRepository.RemoveRange(await unitOfWork.EmailNotificationRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.SmsNotificationRepository.RemoveRange(await unitOfWork.SmsNotificationRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.WhatsAppNotificationRepository.RemoveRange(await unitOfWork.WhatsAppNotificationRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
-        unitOfWork.PushNotificationRepository.RemoveRange(await unitOfWork.PushNotificationRepository.FindAsync(x => x.UserId == id, false, null, cancellationToken));
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

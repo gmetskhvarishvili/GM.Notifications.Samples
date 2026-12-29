@@ -121,15 +121,6 @@ public sealed class SecurityAlertRaisedInboxHandler(IMediator mediator) : IInbox
     }
 }
 
-/// <summary>Erases everything Notifications holds about a deleted user.</summary>
-public sealed class UserDeletedInboxHandler(IMediator mediator) : IInboxHandler<UserDeletedIntegrationEvent>
-{
-    public Task HandleAsync(UserDeletedIntegrationEvent integrationEvent, CancellationToken cancellationToken) =>
-        integrationEvent.UserId is { } userId
-            ? mediator.Send(new EraseUserDataCommand(userId), cancellationToken)
-            : throw new InvalidOperationException("UserDeletedIntegrationEvent.UserId is required.");
-}
-
 /// <summary>Updates the local copy of the user's email and phone.</summary>
 public sealed class UserContactChangedInboxHandler(IMediator mediator) : IInboxHandler<UserContactChangedIntegrationEvent>
 {

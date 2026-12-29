@@ -13,12 +13,6 @@ public sealed class SecurityAlertRaisedHandler(IInboxProcessor inbox)
         inbox.IngestAsync(message, "GM.Notifications.Sample.Consumer.Worker", ct);
 }
 
-public sealed class UserDeletedHandler(IInboxProcessor inbox)
-{
-    public Task Handle(UserDeletedIntegrationEvent message, CancellationToken ct) =>
-        inbox.IngestAsync(message, "GM.Notifications.Sample.Consumer.Worker", ct);
-}
-
 public sealed class UserContactChangedHandler(IInboxProcessor inbox)
 {
     public Task Handle(UserContactChangedIntegrationEvent message, CancellationToken ct) =>
