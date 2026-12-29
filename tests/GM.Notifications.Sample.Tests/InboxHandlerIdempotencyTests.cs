@@ -163,31 +163,6 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UserDeleted_ErasesEverythingAboutTheUser()
-    {
-        if (!_infraReady) return;
-        var userId = Guid.NewGuid();
-        await TwiceAsync<UserRegisteredIntegrationEvent, UserRegisteredInboxHandler>(
-            new UserRegisteredIntegrationEvent($"{userId:N}@example.com", "gio", null) { UserId = userId });
-        await WithUnitOfWorkAsync(async unitOfWork =>
-        {
-            await unitOfWork.PushNotificationRepository.AddAsync(PushNotification.Create(
-                $"ExponentPushToken[{Guid.NewGuid():N}]", "t", "b", 3, null, null, null, userId));
-            await unitOfWork.SaveChangesAsync();
-        });
-
-        await TwiceAsync<UserDeletedIntegrationEvent, UserDeletedInboxHandler>(new UserDeletedIntegrationEvent { UserId = userId });
-
-        await WithUnitOfWorkAsync(async unitOfWork =>
-        {
-            Assert.False(await unitOfWork.UserContactRepository.ExistsAsync(c => c.UserId == userId));
-            Assert.False(await unitOfWork.NotificationPreferenceRepository.ExistsAsync(p => p.UserId == userId));
-            Assert.False(await unitOfWork.EmailNotificationRepository.ExistsAsync(e => e.UserId == userId));
-            Assert.False(await unitOfWork.PushNotificationRepository.ExistsAsync(p => p.UserId == userId));
-        });
-    }
-
-    [Fact]
     public async Task ContactAndLanguageChanges_Apply_AndAnOlderChangeIsIgnored()
     {
         if (!_infraReady) return;

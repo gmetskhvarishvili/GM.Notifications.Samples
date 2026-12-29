@@ -29,7 +29,6 @@ builder.Services.AddGMInboxHandler<UserRegisteredIntegrationEvent, UserRegistere
 builder.Services.AddGMInboxHandler<UserConfirmedIntegrationEvent, UserConfirmedInboxHandler>();
 builder.Services.AddGMInboxHandler<OtpGeneratedIntegrationEvent, OtpGeneratedInboxHandler>();
 builder.Services.AddGMInboxHandler<SecurityAlertRaisedIntegrationEvent, SecurityAlertRaisedInboxHandler>();
-builder.Services.AddGMInboxHandler<UserDeletedIntegrationEvent, UserDeletedInboxHandler>();
 builder.Services.AddGMInboxHandler<UserContactChangedIntegrationEvent, UserContactChangedInboxHandler>();
 builder.Services.AddGMInboxHandler<UserLanguageChangedIntegrationEvent, UserLanguageChangedInboxHandler>();
 builder.Services.AddGMInboxHandler<SessionRevokedIntegrationEvent, SessionRevokedInboxHandler>();
