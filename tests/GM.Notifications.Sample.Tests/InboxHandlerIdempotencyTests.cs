@@ -228,6 +228,7 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
     [InlineData("customer", "cancelledAfterChange", "orders")]
     [InlineData("customer", "changeProposed", "orders")]
     [InlineData("customer", "changeWithdrawn", "orders")]
+    [InlineData("specialist", "detailsChanged", "jobs")]
     public async Task OrderStatusChanged_IsInTheListOnce_EvenWithoutAPhone(string role, string status, string page)
     {
         if (!_infraReady) return;
@@ -274,6 +275,33 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
             Assert.Equal("reminders", entry.Category);
             Assert.Equal("Cleaning at 01:30, order #1048.", entry.Body);
             Assert.Contains($"{page}/{orderId}", entry.Data!, StringComparison.Ordinal);
+        });
+    }
+
+    [Theory]
+    [InlineData("customer", "rescheduled", "Cleaning is now on 06.01.2027 at 01:30, order #1048.", "orders/")]
+    [InlineData("specialist", "rescheduled", "Cleaning is now on 06.01.2027 at 01:30, order #1048.", "jobs/")]
+    [InlineData("customer", "reassigned", "Levan comes on 06.01.2027 at 01:30: Cleaning, order #1048. You pay the same.", "orders/")]
+    [InlineData("specialist", "reassigned", "Order #1048 (Cleaning) was given to another specialist. You don't have to do it.", null)]
+    public async Task WhatStaffChanged_SaysWhenAndWho(string role, string status, string text, string? page)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        await UseLanguageAsync(userId, "en");
+
+        await TwiceAsync<OrderStatusChangedIntegrationEvent, OrderStatusChangedInboxHandler>(
+            new OrderStatusChangedIntegrationEvent(Guid.NewGuid(), 1048, userId, role, status, "Cleaning")
+            {
+                AppointmentAt = new DateTime(2027, 1, 5, 21, 30, 0, DateTimeKind.Utc), SpecialistName = "Levan"
+            });
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var entry = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+            Assert.Equal(("order_updates", text), (entry.Category, entry.Body));
+            // Whoever lost the job can't open it any more.
+            if (page is null) Assert.DoesNotContain("jobs/", entry.Data ?? "", StringComparison.Ordinal);
+            else Assert.Contains(page, entry.Data!, StringComparison.Ordinal);
         });
     }
 
