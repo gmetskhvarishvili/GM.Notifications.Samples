@@ -50,7 +50,7 @@ public sealed class DevicesController : BaseController
 }
 
 /// <summary>
-/// An app install: its stable client-generated id, platform (ios or android), Expo push token (null when there is
+/// An app install: its stable client-generated id, platform (ios or android), Firebase push token (null when there is
 /// none yet), OS notification permission (granted, denied or undetermined) and app version.
 /// </summary>
 public sealed record UpsertDeviceRequest(
