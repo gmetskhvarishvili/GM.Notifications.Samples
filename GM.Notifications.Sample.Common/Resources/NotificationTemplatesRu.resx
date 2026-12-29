@@ -38,6 +38,20 @@
   <data name="job_cancelled.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_cancelled.Push.Title" xml:space="preserve"><value>Заказ отменён</value></data>
   <data name="job_cancelled.Push.Body" xml:space="preserve"><value>Заказ №{number} ({service}) отменён.</value></data>
+  <data name="order_rescheduled.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_rescheduled.Push.Title" xml:space="preserve"><value>Время визита изменилось</value></data>
+  <data name="order_rescheduled.Push.Body" xml:space="preserve"><value>{service}: новое время {date}, {time}, заказ №{number}.</value></data>
+  <data name="job_rescheduled.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_rescheduled.Push.Title" xml:space="preserve"><value>Время работы изменилось</value></data>
+  <data name="job_rescheduled.Push.Body" xml:space="preserve"><value>{service}: новое время {date}, {time}, заказ №{number}.</value></data>
+  <data name="order_reassigned.Push.Url" xml:space="preserve"><value>orders/{orderId}</value></data>
+  <data name="order_reassigned.Push.Title" xml:space="preserve"><value>Приедет другой специалист</value></data>
+  <data name="order_reassigned.Push.Body" xml:space="preserve"><value>{specialist} приедет {date} в {time}: {service}, заказ №{number}. Цена не меняется.</value></data>
+  <data name="job_reassigned.Push.Title" xml:space="preserve"><value>Работу передали другому</value></data>
+  <data name="job_reassigned.Push.Body" xml:space="preserve"><value>Заказ №{number} ({service}) передан другому специалисту. Выполнять его не нужно.</value></data>
+  <data name="job_details_changed.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
+  <data name="job_details_changed.Push.Title" xml:space="preserve"><value>Детали заказа изменились</value></data>
+  <data name="job_details_changed.Push.Body" xml:space="preserve"><value>Адрес или комментарий заказа №{number} ({service}) изменились. Посмотрите перед выездом.</value></data>
   <data name="job_reminder.Push.Url" xml:space="preserve"><value>jobs/{orderId}</value></data>
   <data name="job_reminder.Push.Title" xml:space="preserve"><value>Скоро у вас работа</value></data>
   <data name="job_reminder.Push.Body" xml:space="preserve"><value>{service} в {time}, заказ №{number}.</value></data>

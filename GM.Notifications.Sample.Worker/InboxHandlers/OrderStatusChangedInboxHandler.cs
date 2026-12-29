@@ -35,13 +35,15 @@ public sealed class OrderStatusChangedInboxHandler(IMediator mediator, ILogger<O
                     ["orderId"] = integrationEvent.OrderId.ToString(),
                     ["number"] = integrationEvent.OrderNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["service"] = integrationEvent.ServiceName ?? string.Empty,
-                    ["time"] = TimeOf(integrationEvent.AppointmentAt),
+                    ["specialist"] = integrationEvent.SpecialistName ?? string.Empty,
+                    ["date"] = InGeorgia(integrationEvent.AppointmentAt, "dd.MM.yyyy"),
+                    ["time"] = InGeorgia(integrationEvent.AppointmentAt, "HH:mm"),
                 },
                 CorrelationId = integrationEvent.EventId.ToString(),
             }) { AlwaysInInbox = true }, cancellationToken);
     }
 
-    private static string TimeOf(DateTime? appointmentAt) => appointmentAt is { } at
-        ? TimeZoneInfo.ConvertTimeFromUtc(at.ToUniversalTime(), Georgia).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+    private static string InGeorgia(DateTime? appointmentAt, string format) => appointmentAt is { } at
+        ? TimeZoneInfo.ConvertTimeFromUtc(at.ToUniversalTime(), Georgia).ToString(format, System.Globalization.CultureInfo.InvariantCulture)
         : string.Empty;
 }
