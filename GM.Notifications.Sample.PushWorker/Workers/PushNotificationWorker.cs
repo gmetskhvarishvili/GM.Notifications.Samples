@@ -10,18 +10,14 @@ using Microsoft.Extensions.Logging;
 namespace GM.Notifications.Sample.PushWorker.Workers;
 
 /// <summary>
-/// Delivers Pending push rows through Expo in batches, then follows up on Expo's delivery receipts. A token Expo
-/// reports as no longer registered (DeviceNotRegistered, at send time or in a receipt) removes the device it belongs
-/// to, so nothing is sent to it again; the app registers a fresh token the next time it starts.
+/// Delivers Pending push rows through Firebase in batches. A token Firebase reports as no longer registered removes the
+/// device it belongs to, so nothing is sent to it again; the app registers a fresh token the next time it starts.
 /// </summary>
 public sealed class PushNotificationWorker(
     ILogger<PushNotificationWorker> logger,
     IServiceScopeFactory scopeFactory,
     NotificationOptions options) : BackgroundService
 {
-    /// <summary>Expo has most receipts within minutes and keeps them for about a day: this is when to ask.</summary>
-    private static readonly TimeSpan ReceiptDelay = TimeSpan.FromMinutes(15);
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         logger.LogInformation("PushNotificationWorker started.");
@@ -31,7 +27,6 @@ public sealed class PushNotificationWorker(
             try
             {
                 await SendPendingAsync(stoppingToken);
-                await CheckReceiptsAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             { logger.LogError(ex, "Unhandled error in PushNotificationWorker."); }
@@ -58,7 +53,6 @@ public sealed class PushNotificationWorker(
 
         logger.LogInformation("Processing {Count} pending push notifications.", batch.Count);
 
-        // The category doubles as the Android notification channel id, so users can mute a category in OS settings.
         var messages = batch.Select(n => new PushMessageDto(
             n.Id, n.DeviceToken, n.Title, n.Body, n.Category, n.Data, n.CorrelationId)).ToList();
 
@@ -98,42 +92,6 @@ public sealed class PushNotificationWorker(
                 logger.LogWarning("Push notification {Id} failed: {Error}", notification.Id, result.Error);
                 notification.MarkFailed(result.Error ?? "Push send failed.", now);
             }
-        }
-
-        await RemoveDevicesAsync(unitOfWork, deadTokens, ct);
-        await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    private async Task CheckReceiptsAsync(CancellationToken ct)
-    {
-        using var scope = scopeFactory.CreateScope();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var sender = scope.ServiceProvider.GetRequiredService<IPushSenderService>();
-        var dueBefore = DateTime.UtcNow - ReceiptDelay;
-
-        var sent = await unitOfWork.PushNotificationRepository.FindAsync(
-            x => x.Status == NotificationStatus.Sent
-                 && x.ProviderMessageId != null
-                 && x.ReceiptCheckedAtUtc == null
-                 && x.SentAtUtc <= dueBefore,
-            false, null, ct);
-
-        var batch = sent.Take(options.WorkerBatchSize).ToList();
-        if (batch.Count == 0) return;
-
-        var receipts = (await sender.GetReceiptsAsync(batch.Select(n => n.ProviderMessageId!).ToList(), ct))
-            .ToDictionary(r => r.TicketId, StringComparer.Ordinal);
-
-        var deadTokens = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var notification in batch)
-        {
-            var now = DateTime.UtcNow;
-            // Checked whether or not Expo had a receipt, so each ticket is asked about once.
-            notification.MarkReceiptChecked(now);
-            if (!receipts.TryGetValue(notification.ProviderMessageId!, out var receipt) || receipt.Succeeded) continue;
-
-            notification.MarkPermanentlyFailed(receipt.Error ?? "Push delivery failed.", now);
-            if (receipt.DeviceNotRegistered) deadTokens.Add(notification.DeviceToken);
         }
 
         await RemoveDevicesAsync(unitOfWork, deadTokens, ct);

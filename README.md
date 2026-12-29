@@ -111,8 +111,7 @@ header. The token is checked with Identity's introspection endpoint (`IdentityAp
 | `POST` | `/api/v1/notifications/notify` | **Development only.** Run a notification through the dispatcher: `{ "userId", "category", "templateKey", "data" }`. |
 
 `GM.Notifications.Sample.API.http` has ready-made requests. A push token is unique: registering it on
-another install moves it there. Expo's `DeviceNotRegistered` (at send time or in a delivery receipt,
-which the PushWorker checks 15 minutes after sending) deletes the device.
+another install moves it there. When Firebase says a token is no longer registered, the PushWorker deletes the device.
 
 ### Configuration
 
@@ -123,7 +122,7 @@ which the PushWorker checks 15 minutes after sending) deletes the device.
 | `Notifications:DeepLinkBaseUrl` | API, Worker | no |
 | `Preferences:MarketingConsentType` | Worker | no: the consent type in `user.registered` that means marketing |
 | `WhatsAppTemplates:{template}:Name` / `:Parameters` | API, Worker | no |
-| `Push:AccessToken` | PushWorker | **yes**, if Expo's enhanced push security is on |
+| `Push:ServiceAccountFile` | PushWorker | the path isn't, the file is: the Firebase service account's private key. Save it next to the project as `appsecrets.firebase.json` and put that name in `appsecrets.json` (both git-ignored) |
 | `Email:Username`, `Email:Password` | EmailWorker | **yes**: `appsecrets.json` next to the project (git-ignored) or environment variables |
 | `Sms:Provider` | SmsWorker | no: `Logging` (the default, logs instead of sending) or `Custom` (register your own `ISmsSenderService`) |
 | `WhatsApp:Provider`, `WhatsApp:ApiUrl` | WhatsAppWorker | no: `Logging` (default), `CloudApi` or `Custom` |

@@ -29,7 +29,7 @@ Content-Type: application/json
 {
   "deviceId": "6f1c0b8e-install",
   "platform": "ios",
-  "pushToken": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+  "pushToken": "firebase-registration-token",
   "osPermission": "granted",
   "appVersion": "1.4.0"
 }
