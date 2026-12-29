@@ -27,7 +27,10 @@ public sealed class FirebasePushSender : IPushSenderService, IDisposable
 
     private readonly Lazy<FirebaseApp> _app;
 
-    /// <summary>Reads the service account's private key from the file named in <see cref="ServiceAccountFileKey"/>.</summary>
+    /// <summary>
+    /// Reads the service account's private key from the file named in <see cref="ServiceAccountFileKey"/>: a full path, or a
+    /// file next to the app.
+    /// </summary>
     public FirebasePushSender(IConfiguration configuration) : this(() => OptionsFrom(configuration))
     {
     }
@@ -109,6 +112,6 @@ public sealed class FirebasePushSender : IPushSenderService, IDisposable
                 $"{ServiceAccountFileKey} is empty: set it in {SecretsFile.Name} to the path of the Firebase service account's key file.");
         }
 
-        return new AppOptions { Credential = CredentialFactory.FromFile<ServiceAccountCredential>(file).ToGoogleCredential() };
+        return new AppOptions { Credential = CredentialFactory.FromFile<ServiceAccountCredential>(Path.GetFullPath(file, AppContext.BaseDirectory)).ToGoogleCredential() };
     }
 }

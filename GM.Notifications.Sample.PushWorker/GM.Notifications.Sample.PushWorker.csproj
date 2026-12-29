@@ -7,9 +7,9 @@
         <RootNamespace>GM.Notifications.Sample.PushWorker</RootNamespace>
     </PropertyGroup>
 
-    <!-- The path of this computer's Firebase key: git-ignored, and never published with the app. -->
+    <!-- Firebase's private key (appsecrets.firebase.json) and its path: git-ignored, and never published with the app. -->
     <ItemGroup>
-        <Content Update="appsecrets.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+        <Content Update="appsecrets*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     </ItemGroup>
 
     <ItemGroup>

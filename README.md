@@ -122,7 +122,7 @@ another install moves it there. When Firebase says a token is no longer register
 | `Notifications:DeepLinkBaseUrl` | API, Worker | no |
 | `Preferences:MarketingConsentType` | Worker | no: the consent type in `user.registered` that means marketing |
 | `WhatsAppTemplates:{template}:Name` / `:Parameters` | API, Worker | no |
-| `Push:ServiceAccountFile` | PushWorker | the path isn't, the file is: the Firebase service account's private key. Keep it outside the repository and put its path in `appsecrets.json` (git-ignored) |
+| `Push:ServiceAccountFile` | PushWorker | the path isn't, the file is: the Firebase service account's private key. Save it next to the project as `appsecrets.firebase.json` and put that name in `appsecrets.json` (both git-ignored) |
 | `Email:Username`, `Email:Password` | EmailWorker | **yes**: `appsecrets.json` next to the project (git-ignored) or environment variables |
 | `Sms:Provider` | SmsWorker | no: `Logging` (the default, logs instead of sending) or `Custom` (register your own `ISmsSenderService`) |
 | `WhatsApp:Provider`, `WhatsApp:ApiUrl` | WhatsAppWorker | no: `Logging` (default), `CloudApi` or `Custom` |
