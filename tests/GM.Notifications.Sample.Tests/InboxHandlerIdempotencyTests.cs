@@ -5,6 +5,7 @@ using GM.Notifications.Domain.Enums;
 using GM.Notifications.Domain.Preferences;
 using GM.Notifications.Sample.Application.Events.Orders;
 using GM.Notifications.Sample.Application.Events.Otp;
+using GM.Notifications.Sample.Application.Events.Onboarding;
 using GM.Notifications.Sample.Application.Events.Support;
 using GM.Notifications.Sample.Application.Events.Users;
 using GM.Notifications.Sample.Domain.SeedWork;
@@ -361,6 +362,29 @@ public sealed class InboxHandlerIdempotencyTests : IAsyncLifetime
             Assert.Contains("#1007", entry.Body, StringComparison.Ordinal);
             Assert.DoesNotContain("{", entry.Body, StringComparison.Ordinal);
             Assert.Contains($"support/{ticketId}", entry.Data!, StringComparison.Ordinal);
+        });
+    }
+
+    [Theory]
+    [InlineData("approved")]
+    [InlineData("rejected")]
+    public async Task SpecialistApplicationDecided_IsInTheListOnce_AndLinksToTheApplication(string status)
+    {
+        if (!_infraReady) return;
+        var userId = Guid.NewGuid();
+        var applicationId = Guid.NewGuid();
+        await UseLanguageAsync(userId, "en");
+
+        await TwiceAsync<SpecialistApplicationDecidedIntegrationEvent, SpecialistApplicationDecidedInboxHandler>(
+            new SpecialistApplicationDecidedIntegrationEvent(applicationId, userId, status) { UserId = Guid.NewGuid() });
+
+        await WithUnitOfWorkAsync(async unitOfWork =>
+        {
+            var entry = Assert.Single(await unitOfWork.PushNotificationRepository.FindAsync(p => p.UserId == userId, true));
+            Assert.Equal("support", entry.Category);
+            Assert.NotEmpty(entry.Title);
+            Assert.DoesNotContain("{", entry.Body, StringComparison.Ordinal);
+            Assert.Contains($"application/{applicationId}", entry.Data!, StringComparison.Ordinal);
         });
     }
 

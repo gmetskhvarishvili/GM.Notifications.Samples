@@ -109,6 +109,12 @@
   <data name="support_closed.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_closed.Push.Title" xml:space="preserve"><value>Your support ticket is closed</value></data>
   <data name="support_closed.Push.Body" xml:space="preserve"><value>Ticket #{number} is closed. If something is still wrong, write in it within 7 days.</value></data>
+  <data name="specialist_application_approved.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_approved.Push.Title" xml:space="preserve"><value>You are now a Helpio specialist</value></data>
+  <data name="specialist_application_approved.Push.Body" xml:space="preserve"><value>Your application is approved. Sign in to the Helpio specialist app with this account to set your hours and get jobs.</value></data>
+  <data name="specialist_application_rejected.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_rejected.Push.Title" xml:space="preserve"><value>Your application needs changes</value></data>
+  <data name="specialist_application_rejected.Push.Body" xml:space="preserve"><value>See what to correct in the app and send it again.</value></data>
   <data name="staff_message.Push.Title" xml:space="preserve"><value>{title}</value></data>
   <data name="staff_message.Push.Body" xml:space="preserve"><value>{text}</value></data>
 </root>

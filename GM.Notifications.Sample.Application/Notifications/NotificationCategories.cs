@@ -13,7 +13,7 @@ public static class NotificationCategories
     public const string Reminders = "reminders";
     public const string Promotions = "promotions";
 
-    /// <summary>Answers to the user's support tickets, and messages staff write to them.</summary>
+    /// <summary>Answers to the user's support tickets and to their application to become a specialist, and messages staff write to them.</summary>
     public const string Support = "support";
 
     /// <summary>
@@ -91,6 +91,17 @@ public static class NotificationTemplateKeys
     {
         "answered" => "support_answered",
         "closed" => "support_closed",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The template for a decided application to become a specialist, as SpecialistApplicationDecidedIntegrationEvent
+    /// names it; null when unknown.
+    /// </summary>
+    public static string? ForSpecialistApplication(string status) => status switch
+    {
+        "approved" => "specialist_application_approved",
+        "rejected" => "specialist_application_rejected",
         _ => null,
     };
 }

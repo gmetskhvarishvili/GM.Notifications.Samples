@@ -71,7 +71,7 @@ decides for every message which channels it goes out on; the channel workers the
 | `order_updates` | on | on | off | off | |
 | `reminders` | on | off | off | off | |
 | `promotions` | off | off | off | off | Opt-in only. Marketing consent at sign-up turns push and email on. |
-| `support` | on | off | off | off | Answers to support tickets. |
+| `support` | on | off | off | off | Answers to support tickets, and to applications to become a specialist. |
 | `account` | | | | | **Mandatory**, not in the matrix: welcome, confirmations, one-time codes, security alerts, payment receipts. Sent to the channel and address the event names, else by email. |
 
 The defaults apply until a user changes a cell; only changed cells are stored. Categories are defined in

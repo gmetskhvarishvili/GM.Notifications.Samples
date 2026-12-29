@@ -109,6 +109,12 @@
   <data name="support_closed.Push.Url" xml:space="preserve"><value>support/{ticketId}</value></data>
   <data name="support_closed.Push.Title" xml:space="preserve"><value>თქვენი მიმართვა დაიხურა</value></data>
   <data name="support_closed.Push.Body" xml:space="preserve"><value>მიმართვა #{number} დაიხურა. თუ პრობლემა ისევ გაქვთ, მოგვწერეთ იმავე მიმართვაში 7 დღის განმავლობაში.</value></data>
+  <data name="specialist_application_approved.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_approved.Push.Title" xml:space="preserve"><value>თქვენ უკვე Helpio-ს სპეციალისტი ხართ</value></data>
+  <data name="specialist_application_approved.Push.Body" xml:space="preserve"><value>თქვენი განაცხადი დამტკიცდა. შედით Helpio-ს სპეციალისტების აპში ამავე ანგარიშით, მიუთითეთ სამუშაო საათები და მიიღეთ შეკვეთები.</value></data>
+  <data name="specialist_application_rejected.Push.Url" xml:space="preserve"><value>application/{applicationId}</value></data>
+  <data name="specialist_application_rejected.Push.Title" xml:space="preserve"><value>თქვენი განაცხადი შესასწორებელია</value></data>
+  <data name="specialist_application_rejected.Push.Body" xml:space="preserve"><value>ნახეთ აპში, რა უნდა შეცვალოთ, და გამოგზავნეთ თავიდან.</value></data>
   <data name="staff_message.Push.Title" xml:space="preserve"><value>{title}</value></data>
   <data name="staff_message.Push.Body" xml:space="preserve"><value>{text}</value></data>
 </root>
